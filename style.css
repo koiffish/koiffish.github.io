@@ -68,6 +68,7 @@ body {
   display: flex;
   flex-direction: column;
   margin: 0;
+  font-family: "Atkinson Hyperlegible", sans-serif; 
 }
 
 main {
@@ -113,4 +114,13 @@ footer {
 
 .skip-link:focus {
   top: 1rem;
+}
+
+
+
+h1, h2, h3 { 
+    font-family: "Chakra Petch", sans-serif; 
+}
+#clock { 
+    font-family: "JetBrains Mono", monospace; 
 }
