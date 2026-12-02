@@ -4,7 +4,9 @@
   --royal: #4B1F8C;
   --lawenda: #C9B6F2;  /* text */
   --red: #FF4D5E;      /* accent */
+  --mleko: #F3EEFB;  
 }
+
 body {
   background-color: var(--noc);
   color: var(--lawenda); 
@@ -98,4 +100,17 @@ nav,
 main,
 footer {
   padding: 0 1rem;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  background-color: var(--royal);
+  color: var(--mleko);
+  padding: 0.5rem 1rem;
+}
+
+.skip-link:focus {
+  top: 1rem;
 }
