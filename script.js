@@ -6,3 +6,6 @@ function updateClock() {
 
 setInterval(updateClock, 1000);
 updateClock();
+
+const year = document.getElementById("year");
+year.textContent = new Date().getFullYear();
