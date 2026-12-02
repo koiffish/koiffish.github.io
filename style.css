@@ -1,0 +1,11 @@
+:root {
+  --noc: #120A1F;      /* background */
+  --panel: #1E1233;    /* cards */
+  --royal: #4B1F8C;
+  --lawenda: #C9B6F2;  /* text */
+  --red: #FF4D5E;      /* accent */
+}
+body {
+  background-color: var(--noc);
+  color: var(--lawenda);
+}
