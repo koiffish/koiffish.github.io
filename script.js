@@ -28,4 +28,11 @@ for (const link of links) {
     target.classList.add("active");
   });
 }
+// Grabs the projects from the JSON file and logs them to the console
+async function loadProjects() {
+  const response = await fetch("projects.json");
+  const projects = await response.json();
+  console.log(projects);
+}
 
+loadProjects();
