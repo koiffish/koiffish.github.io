@@ -28,3 +28,4 @@ for (const link of links) {
     target.classList.add("active");
   });
 }
+
