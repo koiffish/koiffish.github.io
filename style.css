@@ -7,5 +7,19 @@
 }
 body {
   background-color: var(--noc);
+  color: var(--lawenda); 
+}
+
+#clock {
   color: var(--lawenda);
+  font-variant-numeric: tabular-nums;
+}
+
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--panel);
+  padding: 0.5rem 1rem;
 }
