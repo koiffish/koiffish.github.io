@@ -124,3 +124,40 @@ h1, h2, h3 {
 #clock { 
     font-family: "JetBrains Mono", monospace; 
 }
+
+#project-list {
+  display: grid;
+  gap: 1rem;
+}
+
+#project-list article {
+  background-color: rgb(255 255 255 / 0.07);
+  border: 1px solid var(--royal);
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+
+
+#project-list h3 {
+  margin: 0 0 0.5rem;
+}
+
+.chip {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8rem;
+}
+
+.chip.in-progress {
+  background-color: var(--royal);
+  color: var(--mleko);
+}
+
+.chip.upcoming {
+  border: 1px solid var(--mleko);
+  color: var(--mleko);
+}

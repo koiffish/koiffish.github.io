@@ -44,6 +44,8 @@ for (const project of projects) {
   // Project status
   const status = document.createElement("p");
   status.textContent = project.status;
+  status.classList.add("chip",
+     project.status.replace(" ", "-"));
   panel.append(status);
 
   // Project summary
