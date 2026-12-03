@@ -173,3 +173,83 @@ h1, h2, h3 {
   letter-spacing: 0.08em;
   font-size: 1rem;
 }
+
+#project-dialog {
+  padding: 0;
+  width: min(40rem, 90vw);
+  max-height: 85dvh;
+  background-color: #1a1430;
+  color: var(--mleko);
+  border: 1px solid var(--royal);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+}
+
+#dialog-content {
+  padding: 1.5rem;
+}
+
+#project-dialog::backdrop {
+  background-color: rgb(0 0 0 / 0.6);
+}
+
+#dialog-close {
+  float: right;
+  background: none;
+  border: none;
+  color: var(--mleko);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+#project-dialog h2 {
+  margin-top: 0;
+}
+
+#project-list article {
+  position: relative;
+}
+
+.card-link {
+  all: unset;
+  cursor: pointer;
+}
+
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card-link:focus-visible {
+  outline: 2px solid var(--mleko);
+}
+
+#project-list article:hover {
+  border-color: var(--mleko);
+}
+
+#project-dialog[open] {
+  animation: window-open 0.2s ease-out;
+}
+
+#project-dialog[open]::backdrop {
+  animation: fade-in 0.2s ease-out;
+}
+
+@keyframes window-open {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #project-dialog[open],
+  #project-dialog[open]::backdrop {
+    animation: none;
+  }
+}

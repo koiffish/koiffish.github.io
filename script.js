@@ -27,13 +27,34 @@ for (const link of links) {
         //adds the active class to the target section
     target.classList.add("active");
   });
+
+function addList(parent, label, items) {
+  if (!items) return;
+
+  const heading = document.createElement("h5");
+  heading.textContent = label;
+  parent.append(heading);
+
+  const ul = document.createElement("ul");
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.textContent = item;
+    ul.append(li);
+  }
+  parent.append(ul);
 }
-// Grabs the projects from the JSON file and logs them to the console
+
+}
+// Builds one project card; clicking anywhere on it opens the details window
 function buildCard(project) {
   const panel = document.createElement("article");
 
   const title = document.createElement("h4");
-  title.textContent = project.title;
+  const titleButton = document.createElement("button");
+  titleButton.textContent = project.title;
+  titleButton.classList.add("card-link");
+  titleButton.addEventListener("click", () => openProject(project));
+  title.append(titleButton);
   panel.append(title);
 
   const status = document.createElement("p");
@@ -41,13 +62,37 @@ function buildCard(project) {
   status.classList.add("chip", project.status.replace(" ", "-"));
   panel.append(status);
 
-  const summary = document.createElement("p");
-  summary.textContent = project.summary;
-  panel.append(summary);
-
   return panel;
 }
 
+const dialog = document.getElementById("project-dialog");
+const content = document.getElementById("dialog-content");
+
+function openProject(project) {
+  content.replaceChildren();
+
+  const title = document.createElement("h2");
+  title.textContent = project.title;
+  content.append(title);
+
+  const summary = document.createElement("p");
+  summary.textContent = project.summary;
+  content.append(summary);
+
+  addList(content, "Parts", project.parts);
+  addList(content, "Goals", project.goals);
+
+  dialog.showModal();
+}
+
+document.getElementById("dialog-close").addEventListener("click", () => dialog.close());
+//Wraps the entire card in a button that closes the project card
+dialog.addEventListener("click", (event) => {
+  if (event.target === dialog) {
+    dialog.close();
+  }
+
+});
 const groups = [
   { status: "in progress", heading: "In progress" },
   { status: "completed", heading: "Completed" },

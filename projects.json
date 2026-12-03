@@ -1,12 +1,26 @@
 [
   {
-    "title": "RC Car Project",
-    "status": "upcoming",
-    "summary": "[PLACEHOLDER]",
-    "parts": ["[PLACEHOLDER]"],
-    "learned": "[PLACEHOLDER]"
+  "title": "RC Car Project",
+  "status": "upcoming",
+  "summary": "A phone-controlled RC car I'm planning to build from scratch, to learn about motors, power, microcontrollers and wireless control. Stage 1 is a 2WD car driven from my phone over Wi-Fi or Bluetooth, with obstacle avoidance and a custom KiCad PCB to follow.",
+  "parts": [
+    "ESP32-C3 microcontroller",
+    "2WD robot chassis with two TT motors and speed encoders",
+    "Pololu TB6612FNG dual motor driver",
+    "HC-SR04 ultrasonic distance sensor",
+    "Breadboard, jumper wires and resistors",
+    "4× AA battery pack (motors) and USB power bank (ESP32)"
+  ],
+  "goals": [
+    "H-bridges and PWM motor control",
+    "Voltage dividers and 5 V to 3.3 V logic levels",
+    "Power budgets and separate motor/logic supplies",
+    "Embedded C/C++ on a microcontroller",
+    "Wireless control over Wi-Fi or Bluetooth"
+  ]
   },
-  {
+  
+{
     "title": "Portfolio Website",
     "status": "in progress",
     "summary": "[PLACEHOLDER]",
