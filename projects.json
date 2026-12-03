@@ -23,8 +23,12 @@
 {
     "title": "Portfolio Website",
     "status": "in progress",
-    "summary": "[PLACEHOLDER]",
-    "parts": ["[PLACEHOLDER]"],
-    "learned": "[PLACEHOLDER]"
+    "summary":
+        "Portfolio website for showcasing my projects, skills and things I've learned. I used HTML, CSS and JavaScript to build the website from scratch, currently it is hosted on GitHub Pages.",
+    "goals": [
+        "How to program in JavaScript and use HTML and CSS to build the website",
+        "How to host a website on GitHub Pages",
+        "How to use Git and GitHub for version control"
+    ]
   }
 ]
