@@ -258,22 +258,26 @@ main p {
   max-width: 65ch;
 }
 
-#education ul {
+#education ul,
+#hobbies ul{
   list-style: none;
   padding: 0;
 }
 
-#education li {
+#education li,
+#hobbies li {
   border-left: 2px solid var(--royal);
   padding-left: 1rem;
   margin-bottom: 1.5rem;
 }
 
-#education h3 {
+#education h3,
+#hobbies h3 {
   margin: 0 0 0.25rem;
 }
 
-#education li p {
+#education li p,
+#hobbies li p {
   margin: 0;
 }
 

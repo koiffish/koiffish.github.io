@@ -30,5 +30,15 @@
         "How to host a website on GitHub Pages",
         "How to use Git and GitHub for version control"
     ]
-  }
+  },
+  {
+  "title": "Platformer game in Unreal Engine 5",
+  "status": "completed",
+  "summary": "A simple platformer and hack-and-slash game I made for my IB Computer Science internal assessment, built in Unreal Engine 5 using Blueprint visual scripting."
+},
+{
+  "title": "Handwritten digit recogniser",
+  "status": "completed",
+  "summary": "For my IB Extended Essay, I trained a neural network in PyTorch on the MNIST dataset of hand-drawn digits, and investigated how the dropout rate affects the model's accuracy and loss."
+}
 ]
