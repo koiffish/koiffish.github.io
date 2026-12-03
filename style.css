@@ -257,3 +257,22 @@ h1, h2, h3 {
 main p {
   max-width: 65ch;
 }
+
+#education ul {
+  list-style: none;
+  padding: 0;
+}
+
+#education li {
+  border-left: 2px solid var(--royal);
+  padding-left: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+#education h3 {
+  margin: 0 0 0.25rem;
+}
+
+#education li p {
+  margin: 0;
+}
