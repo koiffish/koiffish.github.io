@@ -253,3 +253,7 @@ h1, h2, h3 {
     animation: none;
   }
 }
+
+main p {
+  max-width: 65ch;
+}
