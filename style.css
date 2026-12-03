@@ -125,9 +125,15 @@ h1, h2, h3 {
     font-family: "JetBrains Mono", monospace; 
 }
 
-#project-list {
+.card-grid {
   display: grid;
   gap: 1rem;
+}
+
+@media (min-width: 700px) {
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
 }
 
 #project-list article {
@@ -137,9 +143,7 @@ h1, h2, h3 {
   padding: 1rem;
 }
 
-
-
-#project-list h3 {
+#project-list h4 {
   margin: 0 0 0.5rem;
 }
 
@@ -150,6 +154,8 @@ h1, h2, h3 {
   border-radius: 999px;
   font-family: "JetBrains Mono", monospace;
   font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .chip.in-progress {
@@ -160,4 +166,10 @@ h1, h2, h3 {
 .chip.upcoming {
   border: 1px solid var(--mleko);
   color: var(--mleko);
+}
+
+#project-list h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 1rem;
 }

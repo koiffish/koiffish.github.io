@@ -29,32 +29,50 @@ for (const link of links) {
   });
 }
 // Grabs the projects from the JSON file and logs them to the console
+function buildCard(project) {
+  const panel = document.createElement("article");
+
+  const title = document.createElement("h4");
+  title.textContent = project.title;
+  panel.append(title);
+
+  const status = document.createElement("p");
+  status.textContent = project.status;
+  status.classList.add("chip", project.status.replace(" ", "-"));
+  panel.append(status);
+
+  const summary = document.createElement("p");
+  summary.textContent = project.summary;
+  panel.append(summary);
+
+  return panel;
+}
+
+const groups = [
+  { status: "in progress", heading: "In progress" },
+  { status: "completed", heading: "Completed" },
+  { status: "upcoming", heading: "Upcoming" },
+];
+
 async function loadProjects() {
   const response = await fetch("projects.json");
   const projects = await response.json();
   const list = document.getElementById("project-list");
 
-for (const project of projects) {
-  const panel = document.createElement("article");
+  for (const group of groups) {
+    const matching = projects.filter(p => p.status === group.status);
+    if (matching.length === 0) continue;
 
-  const title = document.createElement("h3");
-  title.textContent = project.title;
-  panel.append(title);
+    const heading = document.createElement("h3");
+    heading.textContent = group.heading;
+    list.append(heading);
 
-  // Project status
-  const status = document.createElement("p");
-  status.textContent = project.status;
-  status.classList.add("chip",
-     project.status.replace(" ", "-"));
-  panel.append(status);
-
-  // Project summary
-  const summary = document.createElement("p");
-  summary.textContent = project.summary;
-  panel.append(summary);
-
-  list.append(panel);
+    const grid = document.createElement("div");
+    grid.classList.add("card-grid");
+    for (const project of matching) {
+      grid.append(buildCard(project));
+    }
+    list.append(grid);
+  }
 }
-}
-
 loadProjects();
