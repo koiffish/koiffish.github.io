@@ -276,3 +276,12 @@ main p {
 #education li p {
   margin: 0;
 }
+
+a {
+  color: var(--mleko);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
