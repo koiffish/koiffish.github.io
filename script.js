@@ -32,7 +32,27 @@ for (const link of links) {
 async function loadProjects() {
   const response = await fetch("projects.json");
   const projects = await response.json();
-  console.log(projects);
+  const list = document.getElementById("project-list");
+
+for (const project of projects) {
+  const panel = document.createElement("article");
+
+  const title = document.createElement("h3");
+  title.textContent = project.title;
+  panel.append(title);
+
+  // Project status
+  const status = document.createElement("p");
+  status.textContent = project.status;
+  panel.append(status);
+
+  // Project summary
+  const summary = document.createElement("p");
+  summary.textContent = project.summary;
+  panel.append(summary);
+
+  list.append(panel);
+}
 }
 
 loadProjects();
