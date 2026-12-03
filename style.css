@@ -309,3 +309,8 @@ a:hover {
     font-size: 1.75rem;
   }
 }
+
+nav a[aria-current="page"] {
+  color: var(--mleko);
+  border-bottom: 2px solid var(--red);
+}

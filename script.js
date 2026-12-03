@@ -26,8 +26,13 @@ for (const link of links) {
     }
         //adds the active class to the target section
     target.classList.add("active");
+        // marks the clicked tab as the current one
+    for (const other of links) {
+      other.removeAttribute("aria-current");
+    }
+    link.setAttribute("aria-current", "page");
   });
-
+}
 function addList(parent, label, items) {
   if (!items) return;
 
@@ -44,7 +49,7 @@ function addList(parent, label, items) {
   parent.append(ul);
 }
 
-}
+
 // Builds one project card; clicking anywhere on it opens the details window
 function buildCard(project) {
   const panel = document.createElement("article");
