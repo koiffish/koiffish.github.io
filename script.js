@@ -4,33 +4,44 @@ function updateClock() {
     const now = new Date();
     clock.textContent = now.toLocaleTimeString("en-GB");
 }
-
+// Updates the clock every second
 setInterval(updateClock, 1000);
 updateClock();
 // Updates the year in the footer
 const year = document.getElementById("year");
-year.textContent = new Date().getFullYear();ß
+year.textContent = new Date().getFullYear();
 
 // Adds the current section to the URL hash when scrolling
 const links = document.querySelectorAll("nav a");
 const sections = document.querySelectorAll("main section");
 
-// Adds click event listeners to the navigation links
-for (const link of links) {
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    const target = document.querySelector(link.getAttribute("href"));
-        //removes the active class from all sections
+// Shows one section and marks its tab as current
+function showSection(hash) {
+    const target = document.querySelector(hash);
+    if (!target) return;
+    //removes the active class from all sections
     for (const section of sections) {
       section.classList.remove("active");
     }
-        //adds the active class to the target section
+    //adds the active class to the target section
     target.classList.add("active");
-        // marks the clicked tab as the current one
+    // marks the clicked tab as the current one
     for (const other of links) {
       other.removeAttribute("aria-current");
     }
-    link.setAttribute("aria-current", "page");
+    const link = document.querySelector(`nav a[href="${hash}"]`);
+    if (link) {
+      link.setAttribute("aria-current", "page");
+    }
+}
+
+// Tab clicks: update the URL, then show that section
+for (const link of links) {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    const hash = link.getAttribute("href");
+    history.pushState(null, "", hash);
+    showSection(hash);
   });
 }
 
@@ -132,3 +143,11 @@ async function loadProjects() {
   }
 }
 loadProjects();
+
+// Back/Forward buttons: show the section in the URL
+window.addEventListener("popstate", () => {
+  showSection(location.hash || "#about");
+});
+
+// On page load: open the section in the URL, or About
+showSection(location.hash || "#about");
