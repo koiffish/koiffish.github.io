@@ -9,13 +9,13 @@ setInterval(updateClock, 1000);
 updateClock();
 // Updates the year in the footer
 const year = document.getElementById("year");
-year.textContent = new Date().getFullYear();
+year.textContent = new Date().getFullYear();ß
 
-
-
+// Adds the current section to the URL hash when scrolling
 const links = document.querySelectorAll("nav a");
 const sections = document.querySelectorAll("main section");
 
+// Adds click event listeners to the navigation links
 for (const link of links) {
   link.addEventListener("click", (event) => {
     event.preventDefault();
@@ -33,6 +33,8 @@ for (const link of links) {
     link.setAttribute("aria-current", "page");
   });
 }
+
+// Adds a list of items to the parent element, with a heading
 function addList(parent, label, items) {
   if (!items) return;
 
@@ -48,7 +50,6 @@ function addList(parent, label, items) {
   }
   parent.append(ul);
 }
-
 
 // Builds one project card; clicking anywhere on it opens the details window
 function buildCard(project) {
@@ -69,10 +70,11 @@ function buildCard(project) {
 
   return panel;
 }
-
+// Opens the project details dialog
 const dialog = document.getElementById("project-dialog");
 const content = document.getElementById("dialog-content");
 
+// Opens the project details dialog and populates it with the project data
 function openProject(project) {
   content.replaceChildren();
 
@@ -90,6 +92,7 @@ function openProject(project) {
   dialog.showModal();
 }
 
+// Closes the project details dialog
 document.getElementById("dialog-close").addEventListener("click", () => dialog.close());
 //Wraps the entire card in a button that closes the project card
 dialog.addEventListener("click", (event) => {
@@ -98,25 +101,28 @@ dialog.addEventListener("click", (event) => {
   }
 
 });
+
+// Groups of projects to display on the page
 const groups = [
   { status: "in progress", heading: "In progress" },
   { status: "completed", heading: "Completed" },
   { status: "upcoming", heading: "Upcoming" },
 ];
 
+// Loads the projects from the JSON file and adds them to the page
 async function loadProjects() {
   const response = await fetch("projects.json");
   const projects = await response.json();
   const list = document.getElementById("project-list");
-
+  // Sorts the projects by status and adds them to the page
   for (const group of groups) {
     const matching = projects.filter(p => p.status === group.status);
     if (matching.length === 0) continue;
-
+    // Adds a heading for the group
     const heading = document.createElement("h3");
     heading.textContent = group.heading;
     list.append(heading);
-
+    // Adds a grid of cards for the group
     const grid = document.createElement("div");
     grid.classList.add("card-grid");
     for (const project of matching) {
