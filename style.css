@@ -98,11 +98,16 @@ a:hover {
 
 /* 5. Header (status bar) ------------------------------------------------- */
 header {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  column-gap: 1rem;
   padding: 0.5rem 1rem;
   background-color: var(--panel);
+}
+
+header .title {
+  text-align: center;
 }
 
 /* Cat logo with "KOT OS" next to it */
@@ -133,6 +138,7 @@ header .tagline {
   color: var(--lawenda);
   font-family: "JetBrains Mono", monospace;
   font-variant-numeric: tabular-nums; /* equal-width digits, so the clock doesn't wobble */
+  justify-self: end;
 }
 
 /* Bigger logo and name on wider screens */
@@ -381,14 +387,13 @@ main section.active {
 @media (max-width: 600px) {
   /* Name and tagline get their own centred row above the logo and clock */
   header {
-    flex-wrap: wrap;
+    grid-template-columns: 1fr auto;
     row-gap: 0.75rem;
   }
 
   header .title {
+    grid-column: 1 / -1;
     order: -1;
-    width: 100%;
-    text-align: center;
   }
 
   header h1 {
