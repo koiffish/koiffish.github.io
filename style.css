@@ -236,7 +236,7 @@ h1, h2, h3 {
 }
 
 #project-dialog[open]::backdrop {
-  animation: fade-in 0.2s ease-out;
+  animation: backdrop-fade 0.2s ease-out;
 }
 
 @keyframes window-open {
@@ -244,7 +244,7 @@ h1, h2, h3 {
   to   { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-@keyframes fade-in {
+@keyframes backdrop-fade {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
