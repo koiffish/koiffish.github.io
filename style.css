@@ -1,98 +1,126 @@
+/* ==========================================================================
+   KOT OS: styles for Kajetan Janiak's portfolio
+   Sections:
+   1. Colours
+   2. Page base
+   3. Typography
+   4. Links and skip link
+   5. Header (status bar)
+   6. Navigation (tabs)
+   7. Sections and tab transitions
+   8. Education and hobbies timeline
+   9. Project cards and status chips
+   10. Project details window
+   11. Phone layout
+   ========================================================================== */
+
+
+/* 1. Colours -------------------------------------------------------------
+   Every colour lives here, so the whole theme can be changed in one place.
+   Names are Polish: noc = night, lawenda = lavender, mleko = milk. */
 :root {
-  --noc: #120A1F;      /* background */
-  --panel: #1E1233;    /* cards */
-  --royal: #4B1F8C;
-  --lawenda: #C9B6F2;  /* text */
-  --red: #FF4D5E;      /* accent */
-  --mleko: #F3EEFB;  
+  --noc: #120a1f;      /* page background */
+  --panel: #1e1233;    /* status bar */
+  --window: #1a1430;   /* project details window */
+  --royal: #4b1f8c;    /* borders and highlights */
+  --lawenda: #c9b6f2;  /* main text */
+  --mleko: #f3eefb;    /* bright text and links */
+  --red: #ff4d5e;      /* accent: hover and current tab */
+  --green: #2f5d50;    /* "completed" chip */
 }
 
+
+/* 2. Page base ----------------------------------------------------------- */
 body {
+  margin: 0;
+  min-height: 100dvh;
+  /* A column layout lets main stretch, which keeps the footer at the bottom */
+  display: flex;
+  flex-direction: column;
   background-color: var(--noc);
-  color: var(--lawenda); 
-}
-
-#clock {
   color: var(--lawenda);
-  font-variant-numeric: tabular-nums;
+  font-family: "Atkinson Hyperlegible", sans-serif;
 }
 
+/* Nav, main and footer share one centred column on wide screens */
+nav,
+main,
+footer {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 60rem;
+  margin-inline: auto;
+  padding: 0 1rem;
+}
+
+main {
+  flex: 1; /* takes up the spare height */
+}
+
+/* Keeps paragraphs to a comfortable reading width */
+main p {
+  max-width: 65ch;
+}
+
+
+/* 3. Typography ---------------------------------------------------------- */
+h1,
+h2,
+h3 {
+  font-family: "Chakra Petch", sans-serif;
+}
+
+
+/* 4. Links and skip link ------------------------------------------------- */
+a {
+  color: var(--mleko);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Hidden above the page until a keyboard user presses Tab */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  padding: 0.5rem 1rem;
+  background-color: var(--royal);
+  color: var(--mleko);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+
+/* 5. Header (status bar) ------------------------------------------------- */
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: var(--panel);
   padding: 0.5rem 1rem;
+  background-color: var(--panel);
 }
 
-nav ul {
-  flex-wrap: wrap;
-  display: flex;
-  gap: 1.5rem;
-  list-style: none;
-  padding: 0;
-}
-
-nav a {
-  color: var(--lawenda);
-  text-decoration: none;
-  display: inline-block;
-  padding: 0.75rem 0;
-}
-
-nav a:hover,
-nav a:focus-visible {
-  color: var(--red);
-}
-
-main section {
-  display: none;
-}
-
-main section.active {
-  animation: fade-in 350ms ease-out;
-  display: block;
-}
-
-@keyframes fade-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  main section.active {
-    animation: none;
-  }
-}
-
-body {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  font-family: "Atkinson Hyperlegible", sans-serif; 
-}
-
-main {
-  flex: 1;
-}
-
-header img {
-    height: 4.5rem;
-}
-
+/* Cat logo with "KOT OS" next to it */
 .logo {
-    white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  white-space: nowrap;
 }
 
-header img { height: 3rem; }
-header h1 { 
-    font-size: 1.5rem;
-    margin: 0;
- }
+header img {
+  height: 3rem;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
 
 header .tagline {
   margin: 0.25rem 0 0;
@@ -101,43 +129,112 @@ header .tagline {
   letter-spacing: 0.04em;
 }
 
+#clock {
+  color: var(--lawenda);
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums; /* equal-width digits, so the clock doesn't wobble */
+}
+
+/* Bigger logo and name on wider screens */
 @media (min-width: 700px) {
-  header img { height: 4.5rem; }
-  header h1 { font-size: 2.5rem; }
+  header img {
+    height: 4.5rem;
+  }
+
+  header h1 {
+    font-size: 2.5rem;
+  }
 }
 
-nav,
-main,
-footer {
-  padding: 0 1rem;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 60rem;
-  margin-inline: auto;
+
+/* 6. Navigation (tabs) --------------------------------------------------- */
+nav ul {
+  display: flex;
+  flex-wrap: wrap; /* links that don't fit move to a new line on phones */
+  gap: 1.5rem;
+  padding: 0;
+  list-style: none;
 }
 
-.skip-link {
-  position: absolute;
-  top: -100px;
-  left: 1rem;
-  background-color: var(--royal);
+nav a {
+  display: inline-block;
+  padding: 0.75rem 0; /* bigger tap target on phones */
+  color: var(--lawenda);
+  text-decoration: none;
+}
+
+nav a:hover,
+nav a:focus-visible {
+  color: var(--red);
+}
+
+/* The tab for the section that's showing (set by script.js) */
+nav a[aria-current="page"] {
   color: var(--mleko);
-  padding: 0.5rem 1rem;
-}
-
-.skip-link:focus {
-  top: 1rem;
+  border-bottom: 2px solid var(--red);
 }
 
 
-
-h1, h2, h3 { 
-    font-family: "Chakra Petch", sans-serif; 
+/* 7. Sections and tab transitions ----------------------------------------
+   Only the section with the "active" class is shown. script.js moves the
+   class when a tab is clicked. */
+main section {
+  display: none;
 }
-#clock { 
-    font-family: "JetBrains Mono", monospace; 
+
+main section.active {
+  display: block;
+  animation: fade-in 350ms ease-out;
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* 8. Education and hobbies timeline -------------------------------------- */
+#education ul,
+#hobbies ul {
+  padding: 0;
+  list-style: none;
+}
+
+#education li,
+#hobbies li {
+  margin-bottom: 1.5rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--royal);
+}
+
+#education h3,
+#hobbies h3 {
+  margin: 0 0 0.25rem;
+}
+
+#education li p,
+#hobbies li p {
+  margin: 0;
+}
+
+
+/* 9. Project cards and status chips --------------------------------------
+   The cards are built by script.js from projects.json. */
+
+/* Group headings: In progress, Completed, Upcoming */
+#project-list h3 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* One column on phones, as many 320px+ columns as fit on wider screens */
 .card-grid {
   display: grid;
   gap: 1rem;
@@ -150,14 +247,36 @@ h1, h2, h3 {
 }
 
 #project-list article {
+  position: relative; /* lets the card link below cover the whole card */
+  padding: 1rem;
   background-color: rgb(255 255 255 / 0.07);
   border: 1px solid var(--royal);
   border-radius: 0.5rem;
-  padding: 1rem;
+}
+
+#project-list article:hover {
+  border-color: var(--mleko);
 }
 
 #project-list h4 {
   margin: 0 0 0.5rem;
+}
+
+/* The title is a button. Its ::after stretches over the card, so the
+   whole card is clickable */
+.card-link {
+  all: unset;
+  cursor: pointer;
+}
+
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card-link:focus-visible {
+  outline: 2px solid var(--mleko);
 }
 
 .chip {
@@ -176,37 +295,39 @@ h1, h2, h3 {
   color: var(--mleko);
 }
 
+.chip.completed {
+  background-color: var(--green);
+  color: var(--mleko);
+}
+
 .chip.upcoming {
   border: 1px solid var(--mleko);
   color: var(--mleko);
 }
 
-#project-list h3 {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 1rem;
-}
 
+/* 10. Project details window --------------------------------------------- */
 #project-dialog {
-  padding: 0;
   width: min(40rem, 90vw);
   max-height: 85dvh;
-  background-color: #1a1430;
+  padding: 0; /* the padding is on #dialog-content instead */
+  background-color: var(--window);
   color: var(--mleko);
   border: 1px solid var(--royal);
   border-radius: 0.75rem;
-}
-
-#dialog-content {
-  padding: 1.5rem;
 }
 
 #project-dialog::backdrop {
   background-color: rgb(0 0 0 / 0.6);
 }
 
+#dialog-content {
+  padding: 1.5rem;
+}
+
 #dialog-close {
   float: right;
+  padding: 0.75rem;
   background: none;
   border: none;
   color: var(--mleko);
@@ -218,6 +339,7 @@ h1, h2, h3 {
   margin-top: 0;
 }
 
+/* Parts and Goals headings */
 #project-dialog h3 {
   margin: 1.25rem 0 0.25rem;
   font-size: 1rem;
@@ -225,29 +347,7 @@ h1, h2, h3 {
   letter-spacing: 0.08em;
 }
 
-#project-list article {
-  position: relative;
-}
-
-.card-link {
-  all: unset;
-  cursor: pointer;
-}
-
-.card-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.card-link:focus-visible {
-  outline: 2px solid var(--mleko);
-}
-
-#project-list article:hover {
-  border-color: var(--mleko);
-}
-
+/* Opening animation: the window grows in and the backdrop fades in */
 #project-dialog[open] {
   animation: window-open 0.2s ease-out;
 }
@@ -257,67 +357,31 @@ h1, h2, h3 {
 }
 
 @keyframes window-open {
-  from { opacity: 0; transform: scale(0.95) translateY(10px); }
-  to   { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-@keyframes backdrop-fade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #project-dialog[open],
-  #project-dialog[open]::backdrop {
-    animation: none;
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
   }
 }
 
-main p {
-  max-width: 65ch;
+@keyframes backdrop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-#education ul,
-#hobbies ul{
-  list-style: none;
-  padding: 0;
-}
 
-#education li,
-#hobbies li {
-  border-left: 2px solid var(--royal);
-  padding-left: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-#education h3,
-#hobbies h3 {
-  margin: 0 0 0.25rem;
-}
-
-#education li p,
-#hobbies li p {
-  margin: 0;
-}
-
-a {
-  color: var(--mleko);
-  text-underline-offset: 0.2em;
-}
-
-a:hover {
-  text-decoration-thickness: 2px;
-}
-
-.completed {
-  background-color: #2f5d50;
-  color: var(--mleko);
-}
-
+/* 11. Phone layout ------------------------------------------------------- */
 @media (max-width: 600px) {
+  /* Name and tagline get their own centred row above the logo and clock */
   header {
     flex-wrap: wrap;
-    justify-content: space-between;
     row-gap: 0.75rem;
   }
 
@@ -332,13 +396,12 @@ a:hover {
   }
 }
 
-nav a[aria-current="page"] {
-  color: var(--mleko);
-  border-bottom: 2px solid var(--red);
-}
 
-
-
-#dialog-close {
-  padding: 0.75rem;
+/* Turn off the animations for people whose device asks for less motion */
+@media (prefers-reduced-motion: reduce) {
+  main section.active,
+  #project-dialog[open],
+  #project-dialog[open]::backdrop {
+    animation: none;
+  }
 }
