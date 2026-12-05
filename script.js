@@ -49,7 +49,7 @@ for (const link of links) {
 function addList(parent, label, items) {
   if (!items) return;
 
-  const heading = document.createElement("h5");
+  const heading = document.createElement("h3");
   heading.textContent = label;
   parent.append(heading);
 
