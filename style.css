@@ -103,6 +103,10 @@ nav,
 main,
 footer {
   padding: 0 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 60rem;
+  margin-inline: auto;
 }
 
 .skip-link {
