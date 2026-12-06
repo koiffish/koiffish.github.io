@@ -12,6 +12,8 @@
    9. Project cards and status chips
    10. Project details window
    11. Phone layout
+   12. Start-up screen
+   13. Cat logo moods
    ========================================================================== */
 
 
@@ -112,13 +114,14 @@ header .title {
 
 /* Cat logo with "KOT OS" next to it */
 .logo {
+  position: relative; /* the "Miau!" bubble is placed against this */
   display: flex;
   align-items: center;
   gap: 0.5rem;
   white-space: nowrap;
 }
 
-header img {
+header .cat-svg {
   height: 3rem;
 }
 
@@ -143,7 +146,7 @@ header .tagline {
 
 /* Bigger logo and name on wider screens */
 @media (min-width: 700px) {
-  header img {
+  header .cat-svg {
     height: 4.5rem;
   }
 
@@ -435,9 +438,10 @@ main section.active {
   display: none;
 }
 
-.boot-cat {
+.boot .boot-cat {
   width: 7rem;
   height: auto;
+  aspect-ratio: 120 / 110;
 }
 
 /* Only the message for the current step is shown */
@@ -539,4 +543,167 @@ footer p {
 .replay-boot:focus-visible {
   outline: 3px solid var(--red);
   outline-offset: 3px;
+}
+
+
+/* 13. Cat logo moods -------------------------------------------------------
+   script.js sets data-mood on the SVG to idle, happy or asleep, and only
+   the matching face is shown. The head, collar and whiskers never change. */
+.cat {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: none;
+  border-radius: 0.5rem;
+  background: none;
+  cursor: pointer;
+}
+
+.cat:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+
+.cat-svg {
+  display: block;
+  width: auto;
+  aspect-ratio: 120 / 110;
+  overflow: visible; /* lets the hop go past the edge without being cut off */
+}
+
+.face {
+  display: none;
+}
+
+[data-mood="idle"] .face-idle,
+[data-mood="happy"] .face-happy,
+[data-mood="asleep"] .face-asleep {
+  display: inline;
+}
+
+/* Idle: a quick blink. script.js adds .blinking at random moments */
+.eyes {
+  transform-box: fill-box;   /* squash each eye around its own middle */
+  transform-origin: center;
+}
+
+.eyes.blinking {
+  animation: blink 180ms ease-in-out;
+}
+
+@keyframes blink {
+  50% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* Happy: a small hop each time the face changes to happy */
+.cat-svg[data-mood="happy"] {
+  animation: hop 400ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes hop {
+  30% {
+    transform: translateY(-12%) rotate(-4deg);
+  }
+  60% {
+    transform: translateY(0) rotate(3deg);
+  }
+}
+
+/* "Miau!" speech bubble, only there while it has text in it */
+.cat-bubble {
+  position: absolute;
+  top: -0.6rem;
+  left: 2.5rem;  /* just right of the cat's ear */
+  z-index: 1;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--royal);
+  border-radius: 0.5rem 0.5rem 0.5rem 0;
+  background-color: var(--mleko);
+  color: var(--noc);
+  font: 600 0.875rem "Chakra Petch", sans-serif;
+  pointer-events: none; /* clicks go through it to the page */
+  animation: bubble-pop 200ms ease-out;
+}
+
+/* Bigger cat on wider screens, so the bubble moves with its ear */
+@media (min-width: 700px) {
+  .cat-bubble {
+    top: 0;
+    left: 3.75rem;
+  }
+}
+
+.cat-bubble:empty {
+  display: none;
+}
+
+@keyframes bubble-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.8);
+  }
+}
+
+/* Asleep: three z's drift up from the cat's head, one after another */
+.cat-zzz {
+  display: none;
+  position: absolute;
+  top: -0.25rem;
+  right: 0.75rem;
+  font: 600 0.875rem "JetBrains Mono", monospace;
+  color: var(--lawenda);
+  pointer-events: none;
+}
+
+.cat:has([data-mood="asleep"]) .cat-zzz {
+  display: block;
+}
+
+.cat-zzz span {
+  position: absolute;
+  opacity: 0;
+  animation: drift 3s ease-out infinite;
+}
+
+.cat-zzz span:nth-child(2) {
+  animation-delay: 1s;
+  font-size: 0.8em;
+}
+
+.cat-zzz span:nth-child(3) {
+  animation-delay: 2s;
+  font-size: 0.65em;
+}
+
+@keyframes drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0.75rem, -1.5rem);
+  }
+}
+
+/* Less motion: faces still change, but nothing moves. One still "z" shows */
+@media (prefers-reduced-motion: reduce) {
+  .eyes.blinking,
+  .cat-svg[data-mood="happy"],
+  .cat-bubble {
+    animation: none;
+  }
+
+  .cat-zzz span {
+    animation: none;
+  }
+
+  .cat-zzz span:first-child {
+    opacity: 1;
+  }
 }

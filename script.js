@@ -1,26 +1,123 @@
+// Cat logo: three moods, shown by changing data-mood on the SVG.
+//   idle   - blinks now and then
+//   happy  - "happy meow" when pressed, or when the start-up screen ends
+//   asleep - after a while with no activity, or while the tab is hidden
+// The CSS decides which face shows for each mood.
+const cat = document.getElementById("cat");
+const catSvg = cat.querySelector(".cat-svg");
+const catEyes = cat.querySelector(".eyes");
+const catBubble = document.getElementById("cat-bubble");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const SLEEP_AFTER = 45000; // ms with no activity before the cat dozes off
+const MEOW_LENGTH = 1200;  // ms the happy face stays up
+let sleepTimer;
+let meowTimer;
+
+// Changes the face on any copy of the cat
+function setMood(svg, mood) {
+  svg.dataset.mood = mood;
+}
+
+// Blinks after a random wait, then books the next blink.
+// A random gap looks alive; a fixed one looks like a machine.
+function scheduleBlink() {
+  const wait = 2500 + Math.random() * 4000; // somewhere from 2.5 to 6.5 s
+  setTimeout(() => {
+    if (catSvg.dataset.mood === "idle") {
+      catEyes.classList.add("blinking");
+    }
+    scheduleBlink();
+  }, wait);
+}
+
+// The blink is a CSS animation; take the class off when it ends
+// so it can be added again next time
+catEyes.addEventListener("animationend", () => {
+  catEyes.classList.remove("blinking");
+});
+
+// Happy meow: squeezed eyes, open mouth, a little hop and "Miau!"
+function meow() {
+  clearTimeout(meowTimer);
+  setMood(catSvg, "happy");
+  catBubble.textContent = "Miau!";
+  meowTimer = setTimeout(() => {
+    setMood(catSvg, "idle");
+    catBubble.textContent = "";
+  }, MEOW_LENGTH);
+  restartSleepTimer();
+}
+
+// Puts the cat to sleep, cancelling a meow that's still showing
+function fallAsleep() {
+  clearTimeout(meowTimer);
+  catBubble.textContent = "";
+  setMood(catSvg, "asleep");
+}
+
+// Any activity wakes the cat and starts the countdown to sleep again
+function restartSleepTimer() {
+  if (catSvg.dataset.mood === "asleep") {
+    setMood(catSvg, "idle");
+  }
+  clearTimeout(sleepTimer);
+  sleepTimer = setTimeout(fallAsleep, SLEEP_AFTER);
+}
+
+for (const eventName of ["pointermove", "pointerdown", "keydown", "scroll"]) {
+  // passive: true promises we won't block scrolling, which keeps phones smooth
+  window.addEventListener(eventName, restartSleepTimer, { passive: true });
+}
+
+// Leaving the tab sends the cat to sleep; it wakes when you come back and move
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    clearTimeout(sleepTimer);
+    fallAsleep();
+  }
+});
+
+// Pressing the cat (click, tap, Enter or Space) makes it meow.
+// It's a real <button>, so the keyboard works without extra code.
+cat.addEventListener("click", meow);
+
+if (!reduceMotion) {
+  scheduleBlink();
+}
+restartSleepTimer();
+
 // Start-up screen: plays on the first visit, and again from the replay button.
 // The CSS shows a different frame for each value of data-step.
 const boot = document.getElementById("boot");
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const seenBoot = localStorage.getItem("seenBoot");
+
+// The start-up screen gets its own copy of the cat, so the logo is only
+// drawn once in the HTML. cloneNode(true) copies the SVG and everything in it.
+const bootCat = catSvg.cloneNode(true);
+bootCat.classList.add("boot-cat");
+boot.prepend(bootCat);
 
 // Timers are kept in a list so skipping can cancel the ones still waiting
 const bootTimers = [];
 
-// Each frame: when it starts (in ms) and which step it shows
+// Each frame: when it starts (in ms), which step it shows and the cat's mood.
+// The cat wakes up as the site loads, like on the mood board.
 const frames = [
-  { at: 600, step: "2" },    // loading bar
-  { at: 1500, step: "3" },   // "Cześć!"
-  { at: 2100, step: "out" }, // fade out
+  { at: 600, step: "2", mood: "idle" },    // loading bar
+  { at: 1500, step: "3", mood: "happy" },  // "Cześć!"
+  { at: 2100, step: "out", mood: "happy" }, // fade out
 ];
 
 // Shows the start-up screen and books each frame
 function playBoot() {
   boot.dataset.step = "1";
+  setMood(bootCat, "asleep");
   boot.hidden = false;
   for (const frame of frames) {
     bootTimers.push(setTimeout(() => {
       boot.dataset.step = frame.step;
+      setMood(bootCat, frame.mood);
     }, frame.at));
   }
   bootTimers.push(setTimeout(endBoot, 2400)); // fade has finished
@@ -38,6 +135,7 @@ function endBoot() {
   boot.hidden = true;
   boot.removeEventListener("dblclick", endBoot);
   document.removeEventListener("keydown", skipWithKey);
+  meow(); // the header cat says hello once the screen is gone
 }
 
 // Esc or Enter skips the start-up screen
