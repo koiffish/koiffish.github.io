@@ -438,10 +438,79 @@ main section.active {
   display: none;
 }
 
+/* The ring, the cat and its shadow are stacked on top of each other */
+.boot-ring {
+  position: relative;
+  width: 11rem;
+  aspect-ratio: 1;
+}
+
+.ring,
+.boot-float {
+  position: absolute;
+  inset: 0;
+}
+
+/* Turned back a quarter, so the ring starts filling from the top */
+.ring {
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.ring-track {
+  stroke: var(--royal);
+}
+
+/* stroke-dasharray 100 = one dash as long as the whole circle.
+   script.js slides it round by changing stroke-dashoffset from 100 to 0 */
+.ring-fill {
+  stroke: var(--lawenda);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.boot-float {
+  display: grid;
+  place-items: center;
+  animation: bob 1.8s ease-in-out infinite;
+}
+
 .boot .boot-cat {
-  width: 7rem;
+  width: 6rem;
   height: auto;
   aspect-ratio: 120 / 110;
+}
+
+/* Gentle hover, like a drone: drifts up and down the whole time */
+@keyframes bob {
+  50% {
+    transform: translateY(-8%);
+  }
+}
+
+/* A soft shadow under the cat that shrinks as the cat floats up */
+.boot-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  width: 3.5rem;
+  height: 0.5rem;
+  margin-left: -1.75rem;
+  border-radius: 50%;
+  background-color: rgb(201 182 242 / 0.2); /* faint lavender glow */
+  animation: shadow 1.8s ease-in-out infinite;
+}
+
+@keyframes shadow {
+  50% {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
 }
 
 /* Only the message for the current step is shown */
@@ -461,34 +530,26 @@ main section.active {
   display: block;
 }
 
-/* Loading bar: always takes up space, only visible on step 2 */
-.boot-bar {
-  width: min(16rem, 70vw);
-  height: 0.5rem;
-  border: 1px solid var(--royal);
-  border-radius: 999px;
-  overflow: hidden;
+/* Percentage under the message. tabular-nums keeps the digits the same
+   width, so the number doesn't wobble as it counts up */
+.boot-percent {
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--lawenda);
+}
+
+/* Loading is done once "Cześć!" shows, so the number hides (but keeps its space) */
+.boot[data-step="3"] .boot-percent,
+.boot[data-step="out"] .boot-percent {
   visibility: hidden;
 }
 
-.boot-bar span {
-  display: block;
-  width: 0;
-  height: 100%;
-  background-color: var(--lawenda);
-}
-
-.boot[data-step="2"] .boot-bar {
-  visibility: visible;
-}
-
-.boot[data-step="2"] .boot-bar span {
-  animation: boot-fill 900ms linear forwards;
-}
-
-@keyframes boot-fill {
-  to {
-    width: 100%;
+/* Less motion: the cat holds still, but the ring and number still count up */
+@media (prefers-reduced-motion: reduce) {
+  .boot-float,
+  .boot-shadow {
+    animation: none;
   }
 }
 
