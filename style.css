@@ -504,3 +504,39 @@ main section.active {
 .boot[data-step="out"] {
   opacity: 0;
 }
+
+
+/* Replay button in the footer: looks like a quiet link until hovered */
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 1rem;
+}
+
+footer p {
+  margin: 0;
+}
+
+.replay-boot {
+  min-height: 2.75rem; /* big enough to tap on a phone */
+  padding: 0 0.75rem;
+  border: 1px solid var(--royal);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lawenda);
+  font: 0.875rem "JetBrains Mono", monospace;
+  cursor: pointer;
+}
+
+.replay-boot:hover {
+  border-color: var(--red);
+  color: var(--mleko);
+}
+
+.replay-boot:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
