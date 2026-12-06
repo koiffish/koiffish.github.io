@@ -806,7 +806,10 @@ nav ul.has-tab-bar a[aria-current="page"] {
    one drawn top to bottom in a few chunky steps like an old screen.
    --i is the card's place in the list (set by script.js). */
 #projects.active .card-grid article {
-  animation: card-boot 320ms steps(5, end) both;
+  /* "backwards" holds the first frame during the delay, but drops the clip
+     once the card has drawn. Keeping it ("both") cut off the bottom border
+     on some screens, where the card's edge lands between two pixels. */
+  animation: card-boot 320ms steps(5, end) backwards;
   animation-delay: calc(120ms + var(--i, 0) * 90ms);
 }
 
