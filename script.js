@@ -1,4 +1,4 @@
-// Start-up screen: plays once, on the first visit only.
+// Start-up screen: plays on the first visit, and again from the replay button.
 // The CSS shows a different frame for each value of data-step.
 const boot = document.getElementById("boot");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -7,11 +7,34 @@ const seenBoot = localStorage.getItem("seenBoot");
 // Timers are kept in a list so skipping can cancel the ones still waiting
 const bootTimers = [];
 
+// Each frame: when it starts (in ms) and which step it shows
+const frames = [
+  { at: 600, step: "2" },    // loading bar
+  { at: 1500, step: "3" },   // "Cześć!"
+  { at: 2100, step: "out" }, // fade out
+];
+
+// Shows the start-up screen and books each frame
+function playBoot() {
+  boot.dataset.step = "1";
+  boot.hidden = false;
+  for (const frame of frames) {
+    bootTimers.push(setTimeout(() => {
+      boot.dataset.step = frame.step;
+    }, frame.at));
+  }
+  bootTimers.push(setTimeout(endBoot, 2400)); // fade has finished
+
+  boot.addEventListener("dblclick", endBoot);
+  document.addEventListener("keydown", skipWithKey);
+}
+
 // Hides the start-up screen and stops listening for skips
 function endBoot() {
   for (const timer of bootTimers) {
     clearTimeout(timer);
   }
+  bootTimers.length = 0; // empty the list, ready for a replay
   boot.hidden = true;
   boot.removeEventListener("dblclick", endBoot);
   document.removeEventListener("keydown", skipWithKey);
@@ -24,26 +47,14 @@ function skipWithKey(event) {
   }
 }
 
+// First visit only, and never when the device asks for less motion
 if (!seenBoot && !reduceMotion) {
   localStorage.setItem("seenBoot", "yes"); // remember it for next time
-  boot.hidden = false;
-
-  // Each frame: when it starts (in ms) and which step it shows
-  const frames = [
-    { at: 600, step: "2" },   // loading bar
-    { at: 1500, step: "3" },  // "Cześć!"
-    { at: 2100, step: "out" }, // fade out
-  ];
-  for (const frame of frames) {
-    bootTimers.push(setTimeout(() => {
-      boot.dataset.step = frame.step;
-    }, frame.at));
-  }
-  bootTimers.push(setTimeout(endBoot, 2400)); // fade has finished
-
-  boot.addEventListener("dblclick", endBoot);
-  document.addEventListener("keydown", skipWithKey);
+  playBoot();
 }
+
+// The footer button replays it on purpose, so it works every time
+document.getElementById("replay-boot").addEventListener("click", playBoot);
 
 // Adds the live clock to the page
 const clock = document.getElementById("clock");
