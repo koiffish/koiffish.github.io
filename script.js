@@ -1,3 +1,10 @@
+const boot = document.getElementById("boot");
+boot.hidden = false;                          // show the boot screen
+
+setTimeout(() => {
+  boot.hidden = true;                         // hide it again
+}, 2000);                                     // after 2000 ms (2 seconds)
+
 // Adds the live clock to the page
 const clock = document.getElementById("clock");
 function updateClock() {

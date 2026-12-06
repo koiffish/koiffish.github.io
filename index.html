@@ -14,6 +14,19 @@
     <script src="script.js" defer></script>
   </head>
   <body>
+    <div id="boot" class="boot" data-step="1" aria-hidden="true" hidden>
+      <img src="images/cat.svg" alt="" class="boot-cat" />
+      <p class="boot-msg msg-1">KOT OS</p>
+      <p class="boot-msg msg-2"><span lang="pl">Ładowanie…</span> / loading</p>
+      <p class="boot-msg msg-3">
+        <span lang="pl">Cześć!</span> / hi, I'm Kajetan
+      </p>
+      <div class="boot-bar"><span></span></div>
+      <p class="boot-hint">
+        <span lang="pl">Kliknij 2×, aby pominąć</span> / double-click or press
+        Esc to skip
+      </p>
+    </div>
     <a href="#main" class="skip-link">Skip to content</a>
 
     <header>
@@ -23,7 +36,9 @@
       </div>
       <div class="title">
         <h1>Kajetan Janiak</h1>
-        <p class="tagline">Foundation Year @ University of Sheffield International College</p>
+        <p class="tagline">
+          Foundation Year @ University of Sheffield International College
+        </p>
       </div>
       <p id="clock"></p>
     </header>

@@ -410,3 +410,97 @@ main section.active {
     animation: none;
   }
 }
+
+/* 12. Start-up screen -----------------------------------------------------
+   Covers the page for about two seconds on the first visit. script.js
+   changes data-step from 1 to 2 to 3, then "out", then hides it. */
+.boot {
+  position: fixed;
+  inset: 0;          /* stretch to all four edges of the screen */
+  z-index: 100;      /* sit on top of everything else */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 1rem;
+  background-color: var(--noc);
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 300ms ease;
+}
+
+/* "hidden" has to beat display: flex above, or the screen never goes away */
+.boot[hidden] {
+  display: none;
+}
+
+.boot-cat {
+  width: 7rem;
+  height: auto;
+}
+
+/* Only the message for the current step is shown */
+.boot-msg {
+  display: none;
+  margin: 0;
+  font-family: "Chakra Petch", sans-serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--mleko);
+}
+
+.boot[data-step="1"] .msg-1,
+.boot[data-step="2"] .msg-2,
+.boot[data-step="3"] .msg-3,
+.boot[data-step="out"] .msg-3 {
+  display: block;
+}
+
+/* Loading bar: always takes up space, only visible on step 2 */
+.boot-bar {
+  width: min(16rem, 70vw);
+  height: 0.5rem;
+  border: 1px solid var(--royal);
+  border-radius: 999px;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.boot-bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background-color: var(--lawenda);
+}
+
+.boot[data-step="2"] .boot-bar {
+  visibility: visible;
+}
+
+.boot[data-step="2"] .boot-bar span {
+  animation: boot-fill 900ms linear forwards;
+}
+
+@keyframes boot-fill {
+  to {
+    width: 100%;
+  }
+}
+
+/* The skip hint stays at the bottom on every step */
+.boot-hint {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 1rem;
+  right: 1rem;
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.875rem;
+  color: var(--lawenda);
+}
+
+/* Last step: fade the whole screen out */
+.boot[data-step="out"] {
+  opacity: 0;
+}
