@@ -38,11 +38,35 @@
       </p>
     </div>
     <a href="#main" class="skip-link">Skip to content</a>
+    <!-- Icons, drawn once and reused with <use href="#i-..."> -->
+    <svg class="icon-defs" aria-hidden="true" focusable="false">
+      <defs>
+        <g id="i-user"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2" /><path d="M4 21c1-5 4-7 8-7s7 2 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></g>
+        <g id="i-mail"><rect x="3" y="6" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2" /><path d="M3 8l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></g>
+        <g id="i-chip"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2" /><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></g>
+        <g id="i-yarn"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" /><path d="M6 7c4 2 8 6 9 13M10 4c3 4 4 8 3 13M5 15c4-1 9-1 14 1" fill="none" stroke="currentColor" stroke-width="1.6" /></g>
+        <g id="i-cap"><path d="M2 9l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></g>
+        <g id="i-code"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></g>
+      </defs>
+    </svg>
 
-    <header>
-      <div class="logo">
-        <!-- The cat logo. It blinks, meows when pressed and falls asleep
-             when nobody is around. script.js sets data-mood. -->
+    <!-- The whole site is one KOT OS window: a status bar on top, the open
+         app on the left and the app sidebar on the right. On phones the
+         sidebar becomes a home screen of app tiles (see style.css, part 11). -->
+    <div class="os">
+      <div class="statusbar">
+        <b>KOT OS</b>
+        <span class="net"><span class="dot" aria-hidden="true"></span><span id="net-label"><span lang="pl">Połączono</span> / connected</span></span>
+        <span class="spacer"></span>
+        <time id="clock"></time>
+      </div>
+
+      <div class="desk">
+        <aside class="side">
+          <header class="brand">
+            <div class="logo">
+              <!-- The cat logo. It blinks, meows when pressed and falls asleep
+                   when nobody is around. script.js sets data-mood. -->
         <button id="cat" class="cat" type="button" aria-label="Pet the cat">
           <svg class="cat-svg" data-mood="idle" viewBox="0 0 120 110" aria-hidden="true" focusable="false">
             <g class="cat-head">
@@ -70,139 +94,180 @@
           </svg>
           <span class="cat-zzz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></span>
         </button>
-        <!-- Screen readers hear "Miau!" when the cat is pressed -->
-        <span id="cat-bubble" class="cat-bubble" role="status" lang="pl"></span>
-        <span>KOT OS</span>
+              <!-- Screen readers hear "Miau!" when the cat is pressed -->
+              <span id="cat-bubble" class="cat-bubble" role="status" lang="pl"></span>
+            </div>
+            <h1>Kajetan Janiak</h1>
+            <p class="tagline">Foundation Year @ University of Sheffield International College</p>
+          </header>
+
+          <nav class="apps" aria-label="Apps">
+            <ul>
+            <li>
+              <a class="app" href="#about" aria-current="page">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user" /></svg>
+                <span><span class="pl" lang="pl">O mnie</span><span class="en">About</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="app" href="#contact">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail" /></svg>
+                <span><span class="pl" lang="pl">Kontakt</span><span class="en">Contact</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="app" href="#projects">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chip" /></svg>
+                <span><span class="pl" lang="pl">Projekty</span><span class="en">Projects</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="app" href="#hobbies">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-yarn" /></svg>
+                <span><span class="pl">Hobby</span><span class="en">Hobbies</span></span>
+              </a>
+            </li>
+            </ul>
+          </nav>
+        </aside>
+
+        <main id="main" class="win">
+          <section id="about" class="active" aria-labelledby="about-title">
+          <a class="back" href="#home">‹ <span lang="pl">Wróć</span> / Back</a>
+          <h2 id="about-title" class="win-title" tabindex="-1"><span class="pl" lang="pl">O mnie</span> <span class="en">About</span></h2>
+            <p>
+              I'm Kajetan Janiak, a Foundation Year student at the University of
+              Sheffield International College, progressing to Electrical and
+              Electronic Engineering.
+            </p>
+            <p>
+              I got into computers during the COVID lockdown, and I've been
+              interested in both the hardware and the software side ever since. For
+              my IB, I built my own game, and for my Extended Essay I researched AI
+              and programmed a model that recognises hand-drawn numbers. Next, I'm
+              building an RC car from scratch, using the iForge makerspace at the
+              Diamond.
+            </p>
+            <p>
+              I've been using Python for around three years, and I'm learning to use
+              the iForge equipment confidently so I can design and build my own
+              projects. Outside engineering, I've been playing volleyball for almost
+              four years, and it's a big passion of mine.
+            </p>
+
+            <!-- Education and certificates, shown like an OS "system info" panel -->
+            <section class="sysinfo" aria-labelledby="education">
+              <h3 id="education" class="panel-title"><span class="pl" lang="pl">Edukacja</span> <span class="en">Education</span></h3>
+              <ul class="rows">
+                <li class="row">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cap" /></svg>
+                  <div>
+                    <h4>University of Sheffield</h4>
+                    <p>Bachelor's in Electrical and Electronic Engineering · 2027 to 2030 (expected)</p>
+                  </div>
+                </li>
+                <li class="row">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cap" /></svg>
+                  <div>
+                    <h4>University of Sheffield International College</h4>
+                    <p>Foundation Year · 2026 to 2027</p>
+                  </div>
+                </li>
+                <li class="row">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cap" /></svg>
+                  <div>
+                    <h4>The British School of Warsaw</h4>
+                    <p>2015 to 2026 · International Baccalaureate Diploma, 2024 to 2026</p>
+                  </div>
+                </li>
+              </ul>
+
+              <h3 id="certificates" class="panel-title"><span class="pl" lang="pl">Certyfikaty</span> <span class="en">Certificates</span></h3>
+              <p class="muted">
+                Certificates I'm working towards. Each one will link to its official
+                proof page once I've earned it.
+              </p>
+              <ul class="rows">
+                <li class="row">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-code" /></svg>
+                  <div><p>[PLACEHOLDER] Certificate name, issuer, year</p></div>
+                </li>
+              </ul>
+            </section>
+          </section>
+
+          <section id="contact" aria-labelledby="contact-title">
+          <a class="back" href="#home">‹ <span lang="pl">Wróć</span> / Back</a>
+          <h2 id="contact-title" class="win-title" tabindex="-1"><span class="pl" lang="pl">Kontakt</span> <span class="en">Contact</span></h2>
+            <ul class="rows">
+              <li class="row">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail" /></svg>
+                <div><h3>Email</h3><p>[PLACEHOLDER]</p></div>
+              </li>
+              <li class="row">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-code" /></svg>
+                <div><h3>GitHub</h3><p><a href="https://github.com/koiffish">github.com/koiffish</a></p></div>
+              </li>
+            </ul>
+          </section>
+
+          <section id="projects" aria-labelledby="projects-title">
+          <a class="back" href="#home">‹ <span lang="pl">Wróć</span> / Back</a>
+          <h2 id="projects-title" class="win-title" tabindex="-1"><span class="pl" lang="pl">Projekty</span> <span class="en">Projects</span></h2>
+            <div id="project-list"></div>
+          </section>
+
+          <section id="hobbies" aria-labelledby="hobbies-title">
+          <a class="back" href="#home">‹ <span lang="pl">Wróć</span> / Back</a>
+          <h2 id="hobbies-title" class="win-title" tabindex="-1"><span class="pl">Hobby</span> <span class="en">Hobbies</span></h2>
+            <ul class="rows">
+              <li class="row">
+                <div>
+                  <h3>Volleyball</h3>
+                  <p>
+                    I play in the university volleyball society's Men's Development
+                    team. I'm aiming for the BUCS team, and to play for Sheffield
+                    Springers next year.
+                  </p>
+                </div>
+              </li>
+              <li class="row">
+                <div>
+                  <h3>Climbing</h3>
+                  <p>
+                    I started bouldering this summer. I've climbed my first V5, and
+                    I'm working on a V6 project.
+                  </p>
+                </div>
+              </li>
+              <li class="row">
+                <div>
+                  <h3>Chess</h3>
+                  <p>I play casually with friends, rated around 1200 on chess.com.</p>
+                </div>
+              </li>
+              <li class="row">
+                <div>
+                  <h3>Up next</h3>
+                  <p>
+                    Next year, I'd like to start learning Mandarin and get back into
+                    drawing.
+                  </p>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </main>
       </div>
-      <div class="title">
-        <h1>Kajetan Janiak</h1>
-        <p class="tagline">
-          Foundation Year @ University of Sheffield International College
-        </p>
-      </div>
-      <p id="clock"></p>
-    </header>
 
-    <nav>
-      <ul>
-        <li><a href="#about" aria-current="page">About</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li><a href="#education">Education</a></li>
-        <li><a href="#hobbies">Hobbies</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#certificates">Certificates</a></li>
-      </ul>
-    </nav>
+      <footer class="dock">
+        <p>&copy; <span id="year">2026</span> Kajetan Janiak</p>
+        <button id="replay-boot" class="replay-boot" type="button">
+          <span lang="pl">Uruchom ponownie</span> / replay start-up
+        </button>
+      </footer>
+    </div>
 
-    <main id="main">
-      <section id="about" class="active">
-        <h2>About</h2>
-        <p>
-          I'm Kajetan Janiak, a Foundation Year student at the University of
-          Sheffield International College, progressing to Electrical and
-          Electronic Engineering.
-        </p>
-
-        <p>
-          I got into computers during the COVID lockdown, and I've been
-          interested in both the hardware and the software side ever since. For
-          my IB, I built my own game, and for my Extended Essay I researched AI
-          and programmed a model that recognises hand-drawn numbers. Next, I'm
-          building an RC car from scratch, using the iForge makerspace at the
-          Diamond.
-        </p>
-
-        <p>
-          I've been using Python for around three years, and I'm learning to use
-          the iForge equipment confidently so I can design and build my own
-          projects. Outside engineering, I've been playing volleyball for almost
-          four years, and it's a big passion of mine.
-        </p>
-      </section>
-      <section id="contact">
-        <h2>Contact</h2>
-        <ul>
-          <li>Email: [PLACEHOLDER]</li>
-          <li>
-            GitHub:
-            <a href="https://github.com/koiffish">github.com/koiffish</a>
-          </li>
-        </ul>
-      </section>
-      <section id="education">
-        <h2>Education</h2>
-        <ul>
-          <li>
-            <h3>University of Sheffield</h3>
-            <p>
-              Bachelor's in Electrical and Electronic Engineering · 2027 to 2030
-              (expected)
-            </p>
-          </li>
-          <li>
-            <h3>University of Sheffield International College</h3>
-            <p>Foundation Year · 2026 to 2027</p>
-          </li>
-          <li>
-            <h3>The British School of Warsaw</h3>
-            <p>
-              2015 to 2026 · International Baccalaureate Diploma, 2024 to 2026
-            </p>
-          </li>
-        </ul>
-      </section>
-      <section id="hobbies">
-        <h2>Hobbies</h2>
-        <ul>
-          <li>
-            <h3>Volleyball</h3>
-            <p>
-              I play in the university volleyball society's Men's Development
-              team. I'm aiming for the BUCS team, and to play for Sheffield
-              Springers next year.
-            </p>
-          </li>
-          <li>
-            <h3>Climbing</h3>
-            <p>
-              I started bouldering this summer. I've climbed my first V5, and
-              I'm working on a V6 project.
-            </p>
-          </li>
-          <li>
-            <h3>Chess</h3>
-            <p>I play casually with friends, rated around 1200 on chess.com.</p>
-          </li>
-          <li>
-            <h3>Up next</h3>
-            <p>
-              Next year, I'd like to start learning Mandarin and get back into
-              drawing.
-            </p>
-          </li>
-        </ul>
-      </section>
-      <section id="projects">
-        <h2>Projects</h2>
-        <div id="project-list"></div>
-      </section>
-      <section id="certificates">
-        <h2>Certificates</h2>
-        <p>
-          Certificates I'm working towards. Each one will link to its official
-          proof page once I've earned it.
-        </p>
-        <ul>
-          <li>[PLACEHOLDER] Certificate name, issuer, year</li>
-        </ul>
-      </section>
-    </main>
-    <footer>
-      <p>&copy; <span id="year">2026</span> Kajetan Janiak</p>
-      <button id="replay-boot" class="replay-boot" type="button">
-        <span lang="pl">Uruchom ponownie</span> / replay start-up
-      </button>
-    </footer>
     <dialog id="project-dialog">
       <button id="dialog-close" aria-label="Close">✕</button>
       <div id="dialog-content"></div>
