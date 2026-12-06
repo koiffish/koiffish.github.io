@@ -214,7 +214,35 @@ function showSection(hash) {
     if (link) {
       link.setAttribute("aria-current", "page");
     }
+    moveTabBar();
 }
+
+// Sliding tab underline: one bar that glides to whichever tab is current.
+// getBoundingClientRect() gives an element's position and size on screen,
+// a bit like asking for a sprite's rect in Pygame.
+const navList = document.querySelector("nav ul");
+const tabBar = document.createElement("span");
+tabBar.classList.add("tab-bar");
+tabBar.setAttribute("aria-hidden", "true");
+navList.append(tabBar);
+navList.classList.add("has-tab-bar"); // CSS hides the old static underline
+
+function moveTabBar() {
+  const current = document.querySelector('nav a[aria-current="page"]');
+  if (!current) return;
+  const listBox = navList.getBoundingClientRect();
+  const linkBox = current.getBoundingClientRect();
+  // CSS custom properties (--x etc.) are variables the stylesheet can read
+  tabBar.style.setProperty("--x", `${linkBox.left - listBox.left}px`);
+  tabBar.style.setProperty("--y", `${linkBox.bottom - listBox.top - 2}px`);
+  tabBar.style.setProperty("--w", `${linkBox.width}px`);
+}
+
+// The tabs move when the window is resized (they wrap on phones), and change
+// width once the web fonts arrive, so measure again whenever that happens.
+// ResizeObserver calls our function each time the element changes size.
+new ResizeObserver(moveTabBar).observe(navList);
+document.fonts.ready.then(moveTabBar);
 
 // Tab clicks: update the URL, then show that section
 for (const link of links) {
@@ -244,20 +272,29 @@ function addList(parent, label, items) {
 }
 
 // Builds one project card; clicking anywhere on it opens the details window
-function buildCard(project) {
+function buildCard(project, index) {
   const panel = document.createElement("article");
+  // Its place in the list, so the CSS can start each card a little later
+  panel.style.setProperty("--i", index);
 
   const title = document.createElement("h4");
   const titleButton = document.createElement("button");
   titleButton.textContent = project.title;
   titleButton.classList.add("card-link");
-  titleButton.addEventListener("click", () => openProject(project));
+  titleButton.addEventListener("click", () => openProject(project, panel));
   title.append(titleButton);
   panel.append(title);
 
   const status = document.createElement("p");
   status.textContent = project.status;
   status.classList.add("chip", project.status.replace(" ", "-"));
+  if (project.status === "in progress") {
+    // A small status light, like the power LED on a board
+    const led = document.createElement("span");
+    led.classList.add("led");
+    led.setAttribute("aria-hidden", "true");
+    status.prepend(led);
+  }
   panel.append(status);
 
   return panel;
@@ -266,8 +303,10 @@ function buildCard(project) {
 const dialog = document.getElementById("project-dialog");
 const content = document.getElementById("dialog-content");
 
-// Opens the project details dialog and populates it with the project data
-function openProject(project) {
+// Opens the project details dialog and populates it with the project data.
+// The window grows out of the card that was clicked, like an app opening
+// from its icon.
+function openProject(project, card) {
   content.replaceChildren();
 
   const title = document.createElement("h2");
@@ -282,16 +321,44 @@ function openProject(project) {
   addList(content, "Goals", project.goals);
 
   dialog.showModal();
+
+  // Point the grow animation at the card's centre. Both boxes are measured
+  // after showModal(), once the window has a position on screen.
+  const cardBox = card.getBoundingClientRect();
+  const dialogBox = dialog.getBoundingClientRect();
+  const originX = cardBox.left + cardBox.width / 2 - dialogBox.left;
+  const originY = cardBox.top + cardBox.height / 2 - dialogBox.top;
+  dialog.style.setProperty("--origin", `${originX}px ${originY}px`);
 }
 
-// Closes the project details dialog
-document.getElementById("dialog-close").addEventListener("click", () => dialog.close());
-//Wraps the entire card in a button that closes the project card
+// Plays the shrink animation, then really closes the window.
+// { once: true } removes the listener after it runs one time.
+function closeDialog() {
+  if (reduceMotion || dialog.classList.contains("closing")) {
+    dialog.close();
+    return;
+  }
+  dialog.classList.add("closing");
+  dialog.addEventListener("animationend", () => {
+    dialog.classList.remove("closing");
+    dialog.close();
+  }, { once: true });
+}
+
+document.getElementById("dialog-close").addEventListener("click", closeDialog);
+
+// Clicking the dark area outside the window closes it
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) {
-    dialog.close();
+    closeDialog();
   }
+});
 
+// Esc normally closes a dialog instantly. preventDefault() stops that, so
+// the shrink animation can play first.
+dialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeDialog();
 });
 
 // Groups of projects to display on the page
@@ -306,6 +373,7 @@ async function loadProjects() {
   const response = await fetch("projects.json");
   const projects = await response.json();
   const list = document.getElementById("project-list");
+  let cardCount = 0; // counts across all groups, for the start-up order
   // Sorts the projects by status and adds them to the page
   for (const group of groups) {
     const matching = projects.filter(p => p.status === group.status);
@@ -318,7 +386,8 @@ async function loadProjects() {
     const grid = document.createElement("div");
     grid.classList.add("card-grid");
     for (const project of matching) {
-      grid.append(buildCard(project));
+      grid.append(buildCard(project, cardCount));
+      cardCount += 1;
     }
     list.append(grid);
   }

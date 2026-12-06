@@ -14,6 +14,7 @@
    11. Phone layout
    12. Start-up screen
    13. Cat logo moods
+   14. Tab bar, card start-up and window animations
    ========================================================================== */
 
 
@@ -356,9 +357,11 @@ main section.active {
   letter-spacing: 0.08em;
 }
 
-/* Opening animation: the window grows in and the backdrop fades in */
+/* Opening animation: the window grows out of the card that was clicked
+   (script.js sets --origin to the card's centre) and the backdrop fades in */
 #project-dialog[open] {
-  animation: window-open 0.2s ease-out;
+  transform-origin: var(--origin, center);
+  animation: window-open 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
 #project-dialog[open]::backdrop {
@@ -368,11 +371,11 @@ main section.active {
 @keyframes window-open {
   from {
     opacity: 0;
-    transform: scale(0.95) translateY(10px);
+    transform: scale(0.4);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: scale(1);
   }
 }
 
@@ -766,5 +769,131 @@ footer p {
 
   .cat-zzz span:first-child {
     opacity: 1;
+  }
+}
+
+
+/* 14. Tab bar, card start-up and window animations ------------------------
+   Motion here answers something you did: picking a tab, opening the
+   Projects tab, or opening and closing a project window. */
+
+/* The sliding underline. script.js measures the current tab and sets
+   --x, --y and --w; the transition makes it glide between tabs. */
+nav ul {
+  position: relative;
+}
+
+.tab-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w, 0);
+  height: 2px;
+  background-color: var(--red);
+  transform: translate(var(--x, 0), var(--y, 0));
+  transition:
+    transform 300ms cubic-bezier(0.3, 0.9, 0.3, 1),
+    width 300ms cubic-bezier(0.3, 0.9, 0.3, 1);
+  pointer-events: none;
+}
+
+/* With the sliding bar in place, the current tab drops its own underline */
+nav ul.has-tab-bar a[aria-current="page"] {
+  border-bottom-color: transparent;
+}
+
+/* Opening the Projects tab starts the cards up one after another, each
+   one drawn top to bottom in a few chunky steps like an old screen.
+   --i is the card's place in the list (set by script.js). */
+#projects.active .card-grid article {
+  animation: card-boot 320ms steps(5, end) both;
+  animation-delay: calc(120ms + var(--i, 0) * 90ms);
+}
+
+@keyframes card-boot {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* A small press when a card is clicked or tapped */
+#project-list article {
+  transition:
+    border-color 150ms ease,
+    transform 100ms ease;
+}
+
+#project-list article:active {
+  transform: scale(0.985);
+}
+
+/* Status light on "in progress" chips: switches on once its card has
+   drawn, then glows slowly, like a board that's powered and working */
+.led {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background-color: var(--red);
+  vertical-align: 0.05em;
+  animation: led-glow 2.4s ease-in-out infinite;
+}
+
+#projects.active .led {
+  animation:
+    led-on 1ms calc(440ms + var(--i, 0) * 90ms) both,
+    led-glow 2.4s ease-in-out calc(440ms + var(--i, 0) * 90ms) infinite;
+}
+
+/* The light inherits --i from its card */
+@keyframes led-on {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes led-glow {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Closing: the window shrinks back into the card it came from */
+#project-dialog.closing {
+  animation: window-close 180ms ease-in forwards;
+}
+
+#project-dialog.closing::backdrop {
+  animation: backdrop-fade 180ms ease-in reverse forwards;
+}
+
+@keyframes window-close {
+  to {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* Less motion: the bar jumps, cards appear at once, the light stays on */
+@media (prefers-reduced-motion: reduce) {
+  .tab-bar,
+  #project-list article {
+    transition: none;
+  }
+
+  #projects.active .card-grid article,
+  #projects.active .led,
+  .led,
+  #project-dialog.closing,
+  #project-dialog.closing::backdrop {
+    animation: none;
+  }
+
+  #project-list article:active {
+    transform: none;
   }
 }
