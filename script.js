@@ -1,9 +1,49 @@
+// Start-up screen: plays once, on the first visit only.
+// The CSS shows a different frame for each value of data-step.
 const boot = document.getElementById("boot");
-boot.hidden = false;                          // show the boot screen
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const seenBoot = localStorage.getItem("seenBoot");
 
-setTimeout(() => {
-  boot.hidden = true;                         // hide it again
-}, 2000);                                     // after 2000 ms (2 seconds)
+// Timers are kept in a list so skipping can cancel the ones still waiting
+const bootTimers = [];
+
+// Hides the start-up screen and stops listening for skips
+function endBoot() {
+  for (const timer of bootTimers) {
+    clearTimeout(timer);
+  }
+  boot.hidden = true;
+  boot.removeEventListener("dblclick", endBoot);
+  document.removeEventListener("keydown", skipWithKey);
+}
+
+// Esc or Enter skips the start-up screen
+function skipWithKey(event) {
+  if (event.key === "Escape" || event.key === "Enter") {
+    endBoot();
+  }
+}
+
+if (!seenBoot && !reduceMotion) {
+  localStorage.setItem("seenBoot", "yes"); // remember it for next time
+  boot.hidden = false;
+
+  // Each frame: when it starts (in ms) and which step it shows
+  const frames = [
+    { at: 600, step: "2" },   // loading bar
+    { at: 1500, step: "3" },  // "Cześć!"
+    { at: 2100, step: "out" }, // fade out
+  ];
+  for (const frame of frames) {
+    bootTimers.push(setTimeout(() => {
+      boot.dataset.step = frame.step;
+    }, frame.at));
+  }
+  bootTimers.push(setTimeout(endBoot, 2400)); // fade has finished
+
+  boot.addEventListener("dblclick", endBoot);
+  document.addEventListener("keydown", skipWithKey);
+}
 
 // Adds the live clock to the page
 const clock = document.getElementById("clock");
