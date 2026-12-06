@@ -1,80 +1,120 @@
 /* ==========================================================================
    KOT OS: styles for Kajetan Janiak's portfolio
+   The site is drawn as one "pocket device" window, following the mood board.
    Sections:
-   1. Colours
-   2. Page base
+   1. Colours and fonts
+   2. Page base and the paper-cut background
    3. Typography
-   4. Links and skip link
-   5. Header (status bar)
-   6. Navigation (tabs)
-   7. Sections and tab transitions
-   8. Education and hobbies timeline
-   9. Project cards and status chips
+   4. Links, focus and skip link
+   5. The OS window and status bar
+   6. App sidebar (brand and app buttons)
+   7. App window and section switching
+   8. Rows: education, contact, hobbies and projects
+   9. Project rows and status chips
    10. Project details window
-   11. Phone layout
+   11. Tablet and phone layouts
    12. Start-up screen
    13. Cat logo moods
-   14. Tab bar, card start-up and window animations
+   14. App highlight, project start-up and window animations
    ========================================================================== */
 
 
-/* 1. Colours -------------------------------------------------------------
+/* 1. Colours and fonts ----------------------------------------------------
    Every colour lives here, so the whole theme can be changed in one place.
-   Names are Polish: noc = night, lawenda = lavender, mleko = milk. */
+   Names are Polish, from the mood board. */
 :root {
-  --noc: #120a1f;      /* page background */
-  --panel: #1e1233;    /* status bar */
-  --window: #1a1430;   /* project details window */
-  --royal: #4b1f8c;    /* borders and highlights */
-  --lawenda: #c9b6f2;  /* main text */
-  --mleko: #f3eefb;    /* bright text and links */
-  --red: #ff4d5e;      /* accent: hover and current tab */
-  --green: #2f5d50;    /* "completed" chip */
+  color-scheme: dark;
+  --noc: #120a1f;      /* "night": page background */
+  --panel: #1e1233;    /* cards, rows and windows */
+  --royal: #4b1f8c;    /* royal purple: big fields like the sidebar */
+  --ametyst: #7a45d1;  /* amethyst: borders and outlines only, never text */
+  --fiolet: #9d7be0;   /* violet: small secondary text, on dark only */
+  --lawenda: #c9b6f2;  /* lavender: body text */
+  --mleko: #f3eefb;    /* "milk": headings and bright text */
+  --red: #ff4d5e;      /* Polish red: live status, focus ring, the cat's tag */
+  --cut: #24153d;      /* paper-cut pattern, one shade lighter than noc */
+  --bar: #0c0716;      /* status bar and dock */
+
+  --ui: "Chakra Petch", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 
-/* 2. Page base ----------------------------------------------------------- */
+/* 2. Page base and the paper-cut background -------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   min-height: 100dvh;
-  /* A column layout lets main stretch, which keeps the footer at the bottom */
-  display: flex;
-  flex-direction: column;
+  padding: clamp(0.75rem, 3vw, 2rem);
   background-color: var(--noc);
   color: var(--lawenda);
-  font-family: "Atkinson Hyperlegible", sans-serif;
+  font: 17px/1.6 var(--body);
 }
 
-/* Nav, main and footer share one centred column on wide screens */
-nav,
-main,
-footer {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 60rem;
-  margin-inline: auto;
-  padding: 0 1rem;
+/* A folk paper-cut (wycinanki) flower, repeated every 56px in a colour
+   only a shade lighter than the background, so it never fights the text */
+.win {
+  background-color: var(--noc);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='%2324153D'%3E%3Cg transform='translate(28 28)'%3E%3Cellipse rx='3.5' ry='9' cy='-9'/%3E%3Cellipse rx='3.5' ry='9' cy='9'/%3E%3Cellipse rx='9' ry='3.5' cx='-9'/%3E%3Cellipse rx='9' ry='3.5' cx='9'/%3E%3Cg transform='rotate(45)'%3E%3Cellipse rx='2.5' ry='6' cy='-12'/%3E%3Cellipse rx='2.5' ry='6' cy='12'/%3E%3Cellipse rx='6' ry='2.5' cx='-12'/%3E%3Cellipse rx='6' ry='2.5' cx='12'/%3E%3C/g%3E%3C/g%3E%3Cpath d='M0 0h5L0 5zM56 0v5L51 0zM0 56v-5L5 56zM56 56h-5L56 51z'/%3E%3C/g%3E%3Ccircle cx='28' cy='28' r='3' fill='%23120A1F'/%3E%3C/svg%3E");
 }
 
-main {
-  flex: 1; /* takes up the spare height */
-}
-
-/* Keeps paragraphs to a comfortable reading width */
-main p {
-  max-width: 65ch;
+/* The icon definitions take up no space */
+.icon-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
 }
 
 
 /* 3. Typography ---------------------------------------------------------- */
 h1,
 h2,
-h3 {
-  font-family: "Chakra Petch", sans-serif;
+h3,
+h4 {
+  margin: 0 0 0.4em;
+  font-family: var(--ui);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--mleko);
+  text-wrap: balance;
+}
+
+p {
+  max-width: 68ch;
+  margin: 0 0 1em;
+}
+
+.muted {
+  color: var(--fiolet);
+  font-size: 0.9rem;
+}
+
+/* Polish label on top, English underneath, as on the mood board */
+.pl {
+  display: block;
+  font-family: var(--ui);
+  font-weight: 600;
+  color: var(--mleko);
+  line-height: 1.15;
+}
+
+.en {
+  display: block;
+  font-family: var(--body);
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--fiolet);
+  line-height: 1.2;
 }
 
 
-/* 4. Links and skip link ------------------------------------------------- */
+/* 4. Links, focus and skip link ------------------------------------------ */
 a {
   color: var(--mleko);
   text-underline-offset: 0.2em;
@@ -84,11 +124,18 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
+/* One focus ring for everything you can Tab to, in the accent red */
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
 /* Hidden above the page until a keyboard user presses Tab */
 .skip-link {
   position: absolute;
   top: -100px;
   left: 1rem;
+  z-index: 10;
   padding: 0.5rem 1rem;
   background-color: var(--royal);
   color: var(--mleko);
@@ -99,100 +146,202 @@ a:hover {
 }
 
 
-/* 5. Header (status bar) ------------------------------------------------- */
-header {
+/* 5. The OS window and status bar -----------------------------------------
+   .os is the device: a rounded frame with a status bar, the desk (app
+   window and sidebar) and a dock at the bottom. Grid rows: auto 1fr auto
+   lets the desk take all the spare height. */
+.os {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  column-gap: 1rem;
-  padding: 0.5rem 1rem;
-  background-color: var(--panel);
+  grid-template-rows: auto 1fr auto;
+  max-width: 75rem;
+  min-height: calc(100dvh - 2 * clamp(0.75rem, 3vw, 2rem));
+  margin-inline: auto;
+  overflow: hidden;
+  border: 2px solid var(--ametyst);
+  border-radius: 18px;
+  box-shadow:
+    0 30px 60px -30px #000,
+    inset 0 1px 0 #ffffff14;
 }
 
-header .title {
-  text-align: center;
-}
-
-/* Cat logo with "KOT OS" next to it */
-.logo {
-  position: relative; /* the "Miau!" bubble is placed against this */
+.statusbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  white-space: nowrap;
+  gap: 0.25rem 1.25rem;
+  padding: 0.5rem 1rem;
+  background-color: var(--bar);
+  border-bottom: 1px solid var(--royal);
+  font: 0.8rem var(--mono);
+  color: var(--lawenda);
 }
 
-header .cat-svg {
-  height: 3rem;
+.statusbar b {
+  color: var(--mleko);
+  font-weight: 500;
 }
 
-header h1 {
-  margin: 0;
-  font-size: 1.5rem;
+.statusbar .spacer {
+  flex: 1;
 }
 
-header .tagline {
-  margin: 0.25rem 0 0;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
+/* Connection light: red while online (the "live" colour), hollow offline */
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background-color: var(--red);
+  vertical-align: 1px;
+}
+
+.net.offline .dot {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--lawenda);
 }
 
 #clock {
-  color: var(--lawenda);
-  font-family: "JetBrains Mono", monospace;
   font-variant-numeric: tabular-nums; /* equal-width digits, so the clock doesn't wobble */
-  justify-self: end;
 }
 
-/* Bigger logo and name on wider screens */
-@media (min-width: 700px) {
-  header .cat-svg {
-    height: 4.5rem;
-  }
-
-  header h1 {
-    font-size: 2.5rem;
-  }
+/* Desktop: app window on the left, sidebar on the right */
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
 }
 
+/* The sidebar comes first in the HTML (so Tab reaches the apps first),
+   but sits in the right-hand column */
+.desk .side {
+  grid-column: 2;
+  grid-row: 1;
+}
 
-/* 6. Navigation (tabs) --------------------------------------------------- */
-nav ul {
+.desk .win {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* The dock: copyright and the replay button */
+.dock {
   display: flex;
-  flex-wrap: wrap; /* links that don't fit move to a new line on phones */
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 1rem;
+  background-color: var(--bar);
+  border-top: 1px solid var(--royal);
+  font: 0.8rem var(--mono);
+}
+
+.dock p {
+  margin: 0;
+}
+
+
+/* 6. App sidebar (brand and app buttons) ---------------------------------- */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem 0.9rem;
+  background-color: var(--royal);
+  border-left: 1px solid var(--ametyst);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #ffffff2a;
+  text-align: center;
+}
+
+/* The cat and its "Miau!" bubble */
+.logo {
+  position: relative;
+  margin-bottom: 0.5rem;
+}
+
+.brand .cat-svg {
+  height: 5rem;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.tagline {
+  margin: 0.25rem 0 0;
+  font: 0.75rem/1.4 var(--mono);
+  color: var(--lawenda); /* fiolet is too faint on royal purple */
+}
+
+.apps ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-nav a {
-  display: inline-block;
-  padding: 0.75rem 0; /* bigger tap target on phones */
-  color: var(--lawenda);
+/* One app button: icon, Polish name, English name */
+.app {
+  position: relative;
+  z-index: 1; /* above the sliding highlight */
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.75rem; /* big enough to tap */
+  padding: 0.55rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background-color: #120a1f59;
   text-decoration: none;
+  transition: background-color 150ms ease;
 }
 
-nav a:hover,
-nav a:focus-visible {
-  color: var(--red);
+.app:hover {
+  background-color: #120a1f99;
 }
 
-/* The tab for the section that's showing (set by script.js) */
-nav a[aria-current="page"] {
+.app .en {
+  color: var(--lawenda);
+}
+
+.icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
   color: var(--mleko);
-  border-bottom: 2px solid var(--red);
+}
+
+/* The open app (set by script.js). Before the script runs, it gets its own
+   dark background; afterwards a sliding highlight does it (part 14). */
+.app[aria-current="page"] {
+  background-color: var(--noc);
+  border-color: var(--lawenda);
 }
 
 
-/* 7. Sections and tab transitions ----------------------------------------
+/* 7. App window and section switching -------------------------------------
    Only the section with the "active" class is shown. script.js moves the
-   class when a tab is clicked. */
-main section {
+   class when an app is opened. */
+.win {
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.win > section {
   display: none;
 }
 
-main section.active {
+.win > section.active {
   display: block;
   animation: fade-in 350ms ease-out;
 }
@@ -208,72 +357,130 @@ main section.active {
   }
 }
 
+/* The app's title bar: Polish name large, English underneath */
+.win-title {
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--royal);
+}
 
-/* 8. Education and hobbies timeline -------------------------------------- */
-#education ul,
-#hobbies ul {
+.win-title .pl {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+}
+
+.win-title .en {
+  font-size: 0.85rem;
+}
+
+/* script.js moves focus here when an app opens; no ring needed for that */
+.win-title:focus {
+  outline: none;
+}
+
+/* Back link: only used on phones (part 11) */
+.back {
+  display: none;
+}
+
+/* Smaller headings inside an app, like "Education" */
+.panel-title {
+  margin: 1.75rem 0 0.75rem;
+}
+
+.panel-title .pl {
+  font-size: 1.2rem;
+}
+
+
+/* 8. Rows: education, contact, hobbies and projects ------------------------ */
+.rows {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-#education li,
-#hobbies li {
-  margin-bottom: 1.5rem;
-  padding-left: 1rem;
-  border-left: 2px solid var(--royal);
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 0.65rem;
+  padding: 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background-color: #1e1233e6; /* panel, slightly see-through over the pattern */
 }
 
-#education h3,
-#hobbies h3 {
-  margin: 0 0 0.25rem;
+/* Rows without an icon (hobbies) just use the one text column */
+.row > div:only-child {
+  grid-column: 1 / -1;
 }
 
-#education li p,
-#hobbies li p {
+/* Royal purple icon tile */
+.ico {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.6rem;
+  border-radius: 10px;
+  background-color: var(--royal);
+  color: var(--mleko);
+}
+
+.row h3,
+.row h4 {
+  margin: 0 0 0.15rem;
+  font-size: 1.05rem;
+}
+
+.row p {
   margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Secondary lines in a row with a heading are quieter */
+.row h3 + p,
+.row h4 + p {
+  color: var(--fiolet);
+}
+
+.row h3 + p a {
+  color: var(--mleko);
 }
 
 
-/* 9. Project cards and status chips --------------------------------------
-   The cards are built by script.js from projects.json. */
+/* 9. Project rows and status chips ----------------------------------------
+   The rows are built by script.js from projects.json. */
 
 /* Group headings: In progress, Completed, Upcoming */
-#project-list h3 {
-  font-size: 1rem;
+#project-list h3.group {
+  margin: 1.5rem 0 0.6rem;
+  font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  color: var(--fiolet);
 }
 
-/* One column on phones, as many 320px+ columns as fit on wider screens */
+#project-list h3.group:first-child {
+  margin-top: 0;
+}
+
+/* One project per line, like a file list in an app */
 .card-grid {
   display: grid;
-  gap: 1rem;
-}
-
-@media (min-width: 700px) {
-  .card-grid {
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  }
+  gap: 0.65rem;
 }
 
 #project-list article {
-  position: relative; /* lets the card link below cover the whole card */
-  padding: 1rem;
-  background-color: rgb(255 255 255 / 0.07);
-  border: 1px solid var(--royal);
-  border-radius: 0.5rem;
+  position: relative; /* lets the card link below cover the whole row */
+  margin: 0;
 }
 
 #project-list article:hover {
-  border-color: var(--mleko);
+  border-color: var(--ametyst);
 }
 
-#project-list h4 {
-  margin: 0 0 0.5rem;
-}
-
-/* The title is a button. Its ::after stretches over the card, so the
-   whole card is clickable */
+/* The title is a button. Its ::after stretches over the row, so the
+   whole row is clickable */
 .card-link {
   all: unset;
   cursor: pointer;
@@ -283,82 +490,106 @@ main section.active {
   content: "";
   position: absolute;
   inset: 0;
+  border-radius: 10px;
 }
 
-.card-link:focus-visible {
-  outline: 2px solid var(--mleko);
+.card-link:focus-visible::after {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* One-line preview of the summary, cut off with "…" if it's too long */
+.preview {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .chip {
-  display: inline-block;
-  margin: 0 0 0.5rem;
-  padding: 0.2rem 0.6rem;
+  margin: 0;
+  padding: 0.15rem 0.65rem;
+  border: 1px solid var(--lawenda);
   border-radius: 999px;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font: 500 0.75rem var(--ui);
+  color: var(--lawenda);
+  white-space: nowrap;
 }
 
+/* The one "live" thing in the list gets the red */
 .chip.in-progress {
-  background-color: var(--royal);
-  color: var(--mleko);
-}
-
-.chip.completed {
-  background-color: var(--green);
-  color: var(--mleko);
+  border-color: var(--red);
+  color: var(--red);
 }
 
 .chip.upcoming {
-  border: 1px solid var(--mleko);
-  color: var(--mleko);
+  border-style: dashed;
 }
 
 
-/* 10. Project details window --------------------------------------------- */
+/* 10. Project details window ----------------------------------------------
+   Styled like the mood board's "project scan": a royal purple title band
+   over a dark panel. */
 #project-dialog {
-  width: min(40rem, 90vw);
+  width: min(40rem, 92vw);
   max-height: 85dvh;
   padding: 0; /* the padding is on #dialog-content instead */
-  background-color: var(--window);
-  color: var(--mleko);
-  border: 1px solid var(--royal);
-  border-radius: 0.75rem;
+  background-color: var(--panel);
+  color: var(--lawenda);
+  border: 1px solid var(--ametyst);
+  border-radius: 16px;
 }
 
 #project-dialog::backdrop {
-  background-color: rgb(0 0 0 / 0.6);
+  background-color: rgb(12 7 22 / 0.75);
 }
 
 #dialog-content {
-  padding: 1.5rem;
+  padding: 0 1.5rem 1.5rem;
+}
+
+/* The title becomes the purple band across the top */
+#dialog-content > h2:first-child {
+  margin: 0 -1.5rem 1.25rem;
+  padding: 1rem 3.5rem 1rem 1.5rem;
+  background-color: var(--royal);
+  font-size: 1.4rem;
 }
 
 #dialog-close {
-  float: right;
-  padding: 0.75rem;
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  width: 2.75rem;
+  height: 2.75rem;
   background: none;
   border: none;
+  border-radius: 8px;
   color: var(--mleko);
   font-size: 1.25rem;
   cursor: pointer;
 }
 
-#project-dialog h2 {
-  margin-top: 0;
+#dialog-close:hover {
+  background-color: #ffffff1a;
 }
 
 /* Parts and Goals headings */
 #project-dialog h3 {
-  margin: 1.25rem 0 0.25rem;
-  font-size: 1rem;
+  margin: 1.25rem 0 0.35rem;
+  font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  color: var(--fiolet);
 }
 
-/* Opening animation: the window grows out of the card that was clicked
-   (script.js sets --origin to the card's centre) and the backdrop fades in */
+#project-dialog ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+/* Opening animation: the window grows out of the row that was clicked
+   (script.js sets --origin to the row's centre) and the backdrop fades in */
 #project-dialog[open] {
   transform-origin: var(--origin, center);
   animation: window-open 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
@@ -389,31 +620,174 @@ main section.active {
 }
 
 
-/* 11. Phone layout ------------------------------------------------------- */
-@media (max-width: 600px) {
-  /* Name and tagline get their own centred row above the logo and clock */
-  header {
-    grid-template-columns: 1fr auto;
-    row-gap: 0.75rem;
+/* 11. Tablet and phone layouts --------------------------------------------- */
+
+/* Tablet: the sidebar moves above the app window as a row of apps */
+@media (max-width: 820px) {
+  .desk {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
   }
 
-  header .title {
-    grid-column: 1 / -1;
-    order: -1;
+  .desk .side,
+  .desk .win {
+    grid-column: 1;
+    grid-row: auto;
   }
 
-  header h1 {
-    font-size: 1.75rem;
+  .side {
+    border-left: 0;
+    border-bottom: 1px solid var(--ametyst);
+  }
+
+  .brand {
+    flex-direction: row;
+    gap: 0.75rem;
+    text-align: left;
+  }
+
+  .logo {
+    margin: 0;
+  }
+
+  .brand .cat-svg {
+    height: 3.5rem;
+  }
+
+  .apps ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .apps li {
+    flex: 1 1 8rem;
   }
 }
 
+/* Phone: the device fills the screen. With no app open (data-view="home",
+   set by script.js) you see a home screen of 2×2 app tiles. Opening one
+   fills the screen, with a Back link to the home screen. */
+@media (max-width: 600px) {
+  body {
+    padding: 0;
+  }
+
+  .os {
+    min-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .statusbar {
+    position: sticky; /* stays at the top while you scroll an app */
+    top: 0;
+    z-index: 5;
+    justify-content: space-between;
+  }
+
+  .statusbar .spacer {
+    display: none;
+  }
+
+  .side {
+    padding: 1.25rem 1rem;
+    background-color: transparent;
+    border: 0;
+  }
+
+  .brand {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    border: 0;
+  }
+
+  .brand .cat-svg {
+    height: 4rem;
+  }
+
+  .brand h1 {
+    font-size: 1.75rem;
+  }
+
+  .tagline {
+    color: var(--lawenda);
+  }
+
+  /* Home screen tiles */
+  .apps ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .app {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.9rem 0.8rem;
+    border-radius: 16px;
+    background-color: var(--royal);
+  }
+
+  .app[aria-current="page"] {
+    background-color: var(--royal);
+    border-color: transparent;
+  }
+
+  .icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  /* On the home screen only the sidebar shows... */
+  [data-view="home"] .win {
+    display: none;
+  }
+
+  /* ...and with an app open, only the app shows */
+  [data-view="app"] .side {
+    display: none;
+  }
+
+  .back {
+    display: inline-block;
+    min-height: 2.75rem;
+    margin-bottom: 0.25rem;
+    padding: 0.6rem 0;
+    font: 500 0.9rem var(--ui);
+    text-decoration: none;
+  }
+
+  .win {
+    padding: 0.5rem 1rem 1.5rem;
+  }
+
+  /* Rows: the chip drops under the title instead of squeezing it */
+  .row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .row .chip {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .ico {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.45rem;
+  }
+}
 
 /* Turn off the animations for people whose device asks for less motion */
 @media (prefers-reduced-motion: reduce) {
-  main section.active,
+  .win > section.active,
   #project-dialog[open],
-  #project-dialog[open]::backdrop {
+  #project-dialog[open]::backdrop,
+  .app {
     animation: none;
+    transition: none;
   }
 }
 
@@ -574,28 +948,15 @@ main section.active {
 }
 
 
-/* Replay button in the footer: looks like a quiet link until hovered */
-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding-block: 1rem;
-}
-
-footer p {
-  margin: 0;
-}
-
+/* Replay button in the dock: looks like a quiet link until hovered */
 .replay-boot {
   min-height: 2.75rem; /* big enough to tap on a phone */
   padding: 0 0.75rem;
-  border: 1px solid var(--royal);
+  border: 1px solid var(--ametyst);
   border-radius: 999px;
   background: transparent;
   color: var(--lawenda);
-  font: 0.875rem "JetBrains Mono", monospace;
+  font: 0.8rem var(--mono);
   cursor: pointer;
 }
 
@@ -678,8 +1039,9 @@ footer p {
 /* "Miau!" speech bubble, only there while it has text in it */
 .cat-bubble {
   position: absolute;
-  top: -0.6rem;
-  left: 2.5rem;  /* just right of the cat's ear */
+  top: -0.4rem;
+  left: 80%;     /* just right of the cat's ear */
+  white-space: nowrap;
   z-index: 1;
   padding: 0.15rem 0.5rem;
   border: 1px solid var(--royal);
@@ -689,14 +1051,6 @@ footer p {
   font: 600 0.875rem "Chakra Petch", sans-serif;
   pointer-events: none; /* clicks go through it to the page */
   animation: bubble-pop 200ms ease-out;
-}
-
-/* Bigger cat on wider screens, so the bubble moves with its ear */
-@media (min-width: 700px) {
-  .cat-bubble {
-    top: 0;
-    left: 3.75rem;
-  }
 }
 
 .cat-bubble:empty {
@@ -773,38 +1127,53 @@ footer p {
 }
 
 
-/* 14. Tab bar, card start-up and window animations ------------------------
-   Motion here answers something you did: picking a tab, opening the
-   Projects tab, or opening and closing a project window. */
+/* 14. App highlight, project start-up and window animations ---------------
+   Motion here answers something you did: opening an app, opening the
+   Projects app, or opening and closing a project window. */
 
-/* The sliding underline. script.js measures the current tab and sets
-   --x, --y and --w; the transition makes it glide between tabs. */
-nav ul {
+/* The sliding highlight behind the open app. script.js measures the open
+   app and sets --x, --y, --w and --h; the transition makes it glide. */
+.apps ul {
   position: relative;
 }
 
-.tab-bar {
+.app-highlight {
   position: absolute;
   top: 0;
   left: 0;
   width: var(--w, 0);
-  height: 2px;
-  background-color: var(--red);
+  height: var(--h, 0);
+  border: 1px solid var(--lawenda);
+  border-radius: 10px;
+  background-color: var(--noc);
   transform: translate(var(--x, 0), var(--y, 0));
   transition:
     transform 300ms cubic-bezier(0.3, 0.9, 0.3, 1),
-    width 300ms cubic-bezier(0.3, 0.9, 0.3, 1);
+    width 300ms cubic-bezier(0.3, 0.9, 0.3, 1),
+    height 300ms cubic-bezier(0.3, 0.9, 0.3, 1);
   pointer-events: none;
 }
 
-/* With the sliding bar in place, the current tab drops its own underline */
-nav ul.has-tab-bar a[aria-current="page"] {
-  border-bottom-color: transparent;
+/* With the highlight in place, the open app drops its own background */
+.apps ul.has-highlight .app[aria-current="page"] {
+  background-color: transparent;
+  border-color: transparent;
 }
 
-/* Opening the Projects tab starts the cards up one after another, each
+/* No highlight on the phone home screen: every tile looks the same */
+@media (max-width: 600px) {
+  .app-highlight {
+    display: none;
+  }
+
+  .apps ul.has-highlight .app[aria-current="page"] {
+    background-color: var(--royal);
+  }
+}
+
+/* Opening the Projects app starts the rows up one after another, each
    one drawn top to bottom in a few chunky steps like an old screen.
-   --i is the card's place in the list (set by script.js). */
+   --i is the row's place in the list (set by script.js). */
 #projects.active .card-grid article {
   /* "backwards" holds the first frame during the delay, but drops the clip
      once the card has drawn. Keeping it ("both") cut off the bottom border
@@ -881,9 +1250,9 @@ nav ul.has-tab-bar a[aria-current="page"] {
   }
 }
 
-/* Less motion: the bar jumps, cards appear at once, the light stays on */
+/* Less motion: the highlight jumps, rows appear at once, the light stays on */
 @media (prefers-reduced-motion: reduce) {
-  .tab-bar,
+  .app-highlight,
   #project-list article {
     transition: none;
   }

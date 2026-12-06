@@ -188,69 +188,113 @@ function updateClock() {
 // Updates the clock every second
 setInterval(updateClock, 1000);
 updateClock();
-// Updates the year in the footer
+// Connection light in the status bar. navigator.onLine is true or false,
+// and the browser fires "online" and "offline" events when it changes.
+const net = document.querySelector(".net");
+const netLabel = document.getElementById("net-label");
+function updateNetwork() {
+  if (navigator.onLine) {
+    netLabel.innerHTML = '<span lang="pl">Połączono</span> / connected';
+  } else {
+    netLabel.innerHTML = '<span lang="pl">Offline</span> / offline';
+  }
+  net.classList.toggle("offline", !navigator.onLine);
+}
+window.addEventListener("online", updateNetwork);
+window.addEventListener("offline", updateNetwork);
+updateNetwork();
+
+// Updates the year in the dock
 const year = document.getElementById("year");
 year.textContent = new Date().getFullYear();
 
-// Adds the current section to the URL hash when scrolling
-const links = document.querySelectorAll("nav a");
-const sections = document.querySelectorAll("main section");
+// Apps: each link in the sidebar opens one section of the window
+const links = document.querySelectorAll(".apps a");
+// "main > section" means only the sections directly inside main, so the
+// "system info" panel inside About doesn't count as an app
+const sections = document.querySelectorAll("main > section");
 
-// Shows one section and marks its tab as current
-function showSection(hash) {
-    const target = document.querySelector(hash);
-    if (!target) return;
-    //removes the active class from all sections
-    for (const section of sections) {
-      section.classList.remove("active");
-    }
-    //adds the active class to the target section
-    target.classList.add("active");
-    // marks the clicked tab as the current one
-    for (const other of links) {
-      other.removeAttribute("aria-current");
-    }
-    const link = document.querySelector(`nav a[href="${hash}"]`);
-    if (link) {
+// Opens an app. An empty hash or "#home" means the phone home screen; on a
+// bigger screen there's no home screen, so About shows instead.
+// moveFocus is true when you opened it yourself, so keyboard and screen
+// reader users land on the app's title instead of staying in the sidebar.
+function showSection(hash, moveFocus = false) {
+  const isHome = hash === "" || hash === "#home";
+  // getElementById takes the name without the "#"; slice(1) cuts it off,
+  // like hash[1:] in Python
+  let target = isHome ? null : document.getElementById(hash.slice(1));
+  // A link to something inside an app (like #education) opens that app
+  if (target) {
+    target = target.closest("main > section");
+  }
+  if (!target && !isHome) return; // not an app, e.g. the skip link's #main
+  if (!target) {
+    target = document.getElementById("about");
+  }
+
+  document.body.dataset.view = isHome ? "home" : "app";
+
+  for (const section of sections) {
+    section.classList.toggle("active", section === target);
+  }
+  // Marks the open app in the sidebar
+  for (const link of links) {
+    if (link.getAttribute("href") === `#${target.id}`) {
       link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
     }
-    moveTabBar();
+  }
+  moveHighlight();
+
+  if (moveFocus && !isHome) {
+    target.querySelector(".win-title").focus();
+    window.scrollTo(0, 0);
+  }
 }
 
-// Sliding tab underline: one bar that glides to whichever tab is current.
+// Sliding highlight: one box that glides to whichever app is open.
 // getBoundingClientRect() gives an element's position and size on screen,
 // a bit like asking for a sprite's rect in Pygame.
-const navList = document.querySelector("nav ul");
-const tabBar = document.createElement("span");
-tabBar.classList.add("tab-bar");
-tabBar.setAttribute("aria-hidden", "true");
-navList.append(tabBar);
-navList.classList.add("has-tab-bar"); // CSS hides the old static underline
+const appList = document.querySelector(".apps ul");
+const highlight = document.createElement("span");
+highlight.classList.add("app-highlight");
+highlight.setAttribute("aria-hidden", "true");
+appList.prepend(highlight); // first, so it sits behind the app buttons
+appList.classList.add("has-highlight"); // CSS hides the old static style
 
-function moveTabBar() {
-  const current = document.querySelector('nav a[aria-current="page"]');
+function moveHighlight() {
+  const current = document.querySelector('.apps a[aria-current="page"]');
   if (!current) return;
-  const listBox = navList.getBoundingClientRect();
+  const listBox = appList.getBoundingClientRect();
   const linkBox = current.getBoundingClientRect();
   // CSS custom properties (--x etc.) are variables the stylesheet can read
-  tabBar.style.setProperty("--x", `${linkBox.left - listBox.left}px`);
-  tabBar.style.setProperty("--y", `${linkBox.bottom - listBox.top - 2}px`);
-  tabBar.style.setProperty("--w", `${linkBox.width}px`);
+  highlight.style.setProperty("--x", `${linkBox.left - listBox.left}px`);
+  highlight.style.setProperty("--y", `${linkBox.top - listBox.top}px`);
+  highlight.style.setProperty("--w", `${linkBox.width}px`);
+  highlight.style.setProperty("--h", `${linkBox.height}px`);
 }
 
-// The tabs move when the window is resized (they wrap on phones), and change
-// width once the web fonts arrive, so measure again whenever that happens.
-// ResizeObserver calls our function each time the element changes size.
-new ResizeObserver(moveTabBar).observe(navList);
-document.fonts.ready.then(moveTabBar);
+// The apps move when the window is resized (the sidebar becomes a row on
+// tablets), and change size once the web fonts arrive, so measure again
+// whenever that happens. ResizeObserver calls our function each time the
+// element changes size.
+new ResizeObserver(moveHighlight).observe(appList);
+document.fonts.ready.then(moveHighlight);
 
-// Tab clicks: update the URL, then show that section
-for (const link of links) {
+// App and Back links: update the URL, then show that app (or home)
+for (const link of document.querySelectorAll(".apps a, .back")) {
   link.addEventListener("click", (event) => {
     event.preventDefault();
     const hash = link.getAttribute("href");
+    // Remember which app was open, before showSection changes it
+    const cameFrom = document.querySelector('.apps a[aria-current="page"]');
     history.pushState(null, "", hash);
-    showSection(hash);
+    showSection(hash, true);
+    if (hash === "#home" && cameFrom) {
+      // Back on the home screen, put focus on the tile you came from
+      cameFrom.focus();
+    }
   });
 }
 
@@ -274,16 +318,38 @@ function addList(parent, label, items) {
 // Builds one project card; clicking anywhere on it opens the details window
 function buildCard(project, index) {
   const panel = document.createElement("article");
+  panel.classList.add("row");
   // Its place in the list, so the CSS can start each card a little later
   panel.style.setProperty("--i", index);
 
+  // Purple icon tile. SVG elements need createElementNS ("namespace"),
+  // because they aren't HTML elements, even when they sit in an HTML page.
+  const SVG = "http://www.w3.org/2000/svg";
+  const icon = document.createElementNS(SVG, "svg");
+  icon.classList.add("ico");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(SVG, "use");
+  use.setAttribute("href", "#i-chip");
+  icon.append(use);
+  panel.append(icon);
+
+  const text = document.createElement("div");
   const title = document.createElement("h4");
   const titleButton = document.createElement("button");
   titleButton.textContent = project.title;
   titleButton.classList.add("card-link");
   titleButton.addEventListener("click", () => openProject(project, panel));
   title.append(titleButton);
-  panel.append(title);
+  text.append(title);
+
+  // First sentence of the summary as a one-line preview.
+  // split(". ")[0] works like Python's summary.split(". ")[0]
+  const preview = document.createElement("p");
+  preview.classList.add("preview");
+  preview.textContent = project.summary.split(". ")[0];
+  text.append(preview);
+  panel.append(text);
 
   const status = document.createElement("p");
   status.textContent = project.status;
@@ -380,6 +446,7 @@ async function loadProjects() {
     if (matching.length === 0) continue;
     // Adds a heading for the group
     const heading = document.createElement("h3");
+    heading.classList.add("group");
     heading.textContent = group.heading;
     list.append(heading);
     // Adds a grid of cards for the group
@@ -394,10 +461,11 @@ async function loadProjects() {
 }
 loadProjects();
 
-// Back/Forward buttons: show the section in the URL
+// Back/Forward buttons: show the app in the URL
 window.addEventListener("popstate", () => {
-  showSection(location.hash || "#about");
+  showSection(location.hash);
 });
 
-// On page load: open the section in the URL, or About
-showSection(location.hash || "#about");
+// On page load: open the app in the URL, or the home screen (About on
+// bigger screens)
+showSection(location.hash);
