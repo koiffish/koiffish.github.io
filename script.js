@@ -96,7 +96,13 @@ const seenBoot = localStorage.getItem("seenBoot");
 // drawn once in the HTML. cloneNode(true) copies the SVG and everything in it.
 const bootCat = catSvg.cloneNode(true);
 bootCat.classList.add("boot-cat");
-boot.prepend(bootCat);
+boot.querySelector(".boot-float").append(bootCat);
+
+// The round loading bar and the percentage under the message
+const ringFill = boot.querySelector(".ring-fill");
+const bootPercent = boot.querySelector(".boot-percent");
+const LOAD_TIME = 1500; // ms to go from 0% to 100%, when "Cześć!" appears
+let loadFrame;          // id of the next animation frame, so skipping can cancel it
 
 // Timers are kept in a list so skipping can cancel the ones still waiting
 const bootTimers = [];
@@ -104,16 +110,34 @@ const bootTimers = [];
 // Each frame: when it starts (in ms), which step it shows and the cat's mood.
 // The cat wakes up as the site loads, like on the mood board.
 const frames = [
-  { at: 600, step: "2", mood: "idle" },    // loading bar
+  { at: 600, step: "2", mood: "idle" },    // "Ładowanie…"
   { at: 1500, step: "3", mood: "happy" },  // "Cześć!"
   { at: 2100, step: "out", mood: "happy" }, // fade out
 ];
+
+// Fills the ring and counts the percentage up, in step with each other.
+// requestAnimationFrame runs a function just before the browser draws the
+// next frame (about 60 times a second), so the number moves smoothly.
+function showProgress(startTime) {
+  const elapsed = performance.now() - startTime;
+  const t = Math.min(elapsed / LOAD_TIME, 1);  // 0 to 1, never past 1
+  const eased = t * t * (3 - 2 * t);           // slow start, quick middle, slow finish
+  const percent = Math.round(eased * 100);
+
+  ringFill.style.strokeDashoffset = 100 - percent;
+  bootPercent.textContent = `${percent}%`;
+
+  if (t < 1) {
+    loadFrame = requestAnimationFrame(() => showProgress(startTime));
+  }
+}
 
 // Shows the start-up screen and books each frame
 function playBoot() {
   boot.dataset.step = "1";
   setMood(bootCat, "asleep");
   boot.hidden = false;
+  showProgress(performance.now());
   for (const frame of frames) {
     bootTimers.push(setTimeout(() => {
       boot.dataset.step = frame.step;
@@ -132,6 +156,7 @@ function endBoot() {
     clearTimeout(timer);
   }
   bootTimers.length = 0; // empty the list, ready for a replay
+  cancelAnimationFrame(loadFrame);
   boot.hidden = true;
   boot.removeEventListener("dblclick", endBoot);
   document.removeEventListener("keydown", skipWithKey);
