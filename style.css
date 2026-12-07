@@ -61,10 +61,45 @@ body {
 }
 
 /* A folk paper-cut (wycinanki) flower, repeated every 56px in a colour
-   only a shade lighter than the background, so it never fights the text */
+   only a shade lighter than the background, so it never fights the text.
+   The pattern sits on a layer behind the content (::before) that drifts
+   slowly down and to the right. It's one tile bigger than the window on
+   every side, and moving exactly one tile (56px) makes the loop seamless.
+   Moving it with transform keeps it smooth, because the browser slides the
+   layer instead of redrawing the pattern every frame. */
 .win {
+  position: relative;
+  isolation: isolate; /* keeps the layer behind this window's content only */
+  /* clip (not hidden) cuts off the oversized layer without turning the
+     window into a scroll box, so it can never scroll out of place */
+  overflow: clip;
   background-color: var(--noc);
+}
+
+.win::before {
+  content: "";
+  position: absolute;
+  inset: -56px;
+  z-index: -1;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='%2324153D'%3E%3Cg transform='translate(28 28)'%3E%3Cellipse rx='3.5' ry='9' cy='-9'/%3E%3Cellipse rx='3.5' ry='9' cy='9'/%3E%3Cellipse rx='9' ry='3.5' cx='-9'/%3E%3Cellipse rx='9' ry='3.5' cx='9'/%3E%3Cg transform='rotate(45)'%3E%3Cellipse rx='2.5' ry='6' cy='-12'/%3E%3Cellipse rx='2.5' ry='6' cy='12'/%3E%3Cellipse rx='6' ry='2.5' cx='-12'/%3E%3Cellipse rx='6' ry='2.5' cx='12'/%3E%3C/g%3E%3C/g%3E%3Cpath d='M0 0h5L0 5zM56 0v5L51 0zM0 56v-5L5 56zM56 56h-5L56 51z'/%3E%3C/g%3E%3Ccircle cx='28' cy='28' r='3' fill='%23120A1F'/%3E%3C/svg%3E");
+  animation: cut-drift 14s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes cut-drift {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(56px, 56px);
+  }
+}
+
+/* Less motion: the pattern stays still */
+@media (prefers-reduced-motion: reduce) {
+  .win::before {
+    animation: none;
+  }
 }
 
 /* The icon definitions take up no space */
@@ -450,6 +485,58 @@ a:hover {
   color: var(--mleko);
 }
 
+/* Copy and Download: small pill buttons in the row's right-hand column */
+.row-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem; /* big enough to tap on a phone */
+  min-width: 6.5rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--ametyst);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mleko);
+  font: 500 0.8rem var(--mono);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.row-action:hover {
+  border-color: var(--red);
+  background-color: var(--royal);
+}
+
+/* Not clickable yet (CV still to come): dashed and quiet */
+.row-action.is-soon {
+  border-style: dashed;
+  color: var(--lawenda);
+  cursor: default;
+}
+
+.row-action.is-soon:hover {
+  border-color: var(--ametyst);
+  background-color: transparent;
+}
+
+/* After a successful copy the button turns red for a moment */
+.row-action.done {
+  border-color: var(--red);
+  background-color: transparent; /* keeps the red text readable */
+  color: var(--red);
+}
+
+/* Read by screen readers, but not shown on screen */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 
 /* 9. Project rows and status chips ----------------------------------------
    The rows are built by script.js from projects.json. */
@@ -771,7 +858,8 @@ a:hover {
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .row .chip {
+  .row .chip,
+  .row .row-action {
     grid-column: 2;
     justify-self: start;
   }

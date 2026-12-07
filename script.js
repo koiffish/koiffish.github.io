@@ -619,6 +619,7 @@ const commands = {
     print("Commands:");
     print("  about       who I am");
     print("  projects    what I've built and what's next");
+    print("  contact     how to reach me");
     print("  open <app>  open about, contact, projects or hobbies");
     print("  ls          list the apps");
     print("  cat         say hello to the cat");
@@ -631,6 +632,12 @@ const commands = {
     print("Foundation Year at the University of Sheffield International College,");
     print("progressing to Electrical and Electronic Engineering in 2027.");
     print("Python for around three years, learning JavaScript now.");
+  },
+  contact() {
+    // Reads the address from the Contact app, so it's only written once
+    print(`Email   ${emailLink.textContent.trim()}`);
+    print("GitHub  github.com/koiffish");
+    print("Type open contact to copy the email address.", "dim");
   },
   whoami() {
     print("gość (guest). The site belongs to Kajetan; type about.");
@@ -789,6 +796,47 @@ function switchLanguage() {
 
 langSwitch.addEventListener("click", switchLanguage);
 applyLanguage(localStorage.getItem("lang") === "pl" ? "pl" : "en");
+
+// Contact: copy the email address -----------------------------------------
+const emailLink = document.getElementById("email-link");
+const copyButton = document.getElementById("copy-email");
+const copyLabel = copyButton.querySelector(".label");
+const copyStatus = document.getElementById("copy-status");
+let copyTimer;
+
+// The Clipboard API only exists on secure (https) pages, so the button is
+// only shown when it will work. The email link still works either way.
+if (navigator.clipboard) {
+  copyButton.hidden = false;
+}
+
+// "async" lets the function wait for the copy with "await", without
+// freezing the page, a bit like asyncio in Python.
+async function copyEmail() {
+  const email = emailLink.textContent.trim();
+  try {
+    await navigator.clipboard.writeText(email);
+    showCopyResult("Copied", "Email address copied");
+  } catch (error) {
+    // Like Python's except: runs if the browser refused to copy
+    showCopyResult("Failed", "Could not copy. The address is " + email);
+  }
+}
+
+function showCopyResult(label, message) {
+  copyLabel.textContent = label;
+  copyButton.classList.toggle("done", label === "Copied");
+  copyStatus.textContent = message;
+  // Puts the button back to normal after 2 seconds
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => {
+    copyLabel.textContent = "Copy";
+    copyButton.classList.remove("done");
+    copyStatus.textContent = "";
+  }, 2000);
+}
+
+copyButton.addEventListener("click", copyEmail);
 
 // Back/Forward buttons: show the app in the URL
 window.addEventListener("popstate", () => {
