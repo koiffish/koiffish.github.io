@@ -598,7 +598,7 @@ a:hover {
   color: var(--mleko);
 }
 
-/* Copy and Download: small pill buttons in the row's right-hand column */
+/* Copy, Download and Open: small pill buttons in the row's right-hand column */
 .row-action {
   display: inline-flex;
   align-items: center;
