@@ -656,6 +656,12 @@ a:hover {
   text-decoration: none;
 }
 
+.scan-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--fiolet);
+}
+
 .scan-link:hover {
   background-color: var(--ametyst);
   color: var(--noc);

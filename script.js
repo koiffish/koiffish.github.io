@@ -626,6 +626,13 @@ function openProject(project, card) {
     link.rel = "noopener";
     link.textContent = `${project.link.label} (${project.link.detail})`;
     content.append(link);
+    // An optional short note next to the button, e.g. what's missing
+    if (project.link.note) {
+      const note = document.createElement("p");
+      note.classList.add("scan-note");
+      note.textContent = project.link.note;
+      content.append(note);
+    }
   }
 
   dialog.showModal();
