@@ -46,6 +46,7 @@
         <g id="i-chip"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2" /><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></g>
         <g id="i-yarn"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" /><path d="M6 7c4 2 8 6 9 13M10 4c3 4 4 8 3 13M5 15c4-1 9-1 14 1" fill="none" stroke="currentColor" stroke-width="1.6" /></g>
         <g id="i-cap"><path d="M2 9l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></g>
+        <g id="i-term"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2" /><path d="M7 9l3 3-3 3M12 15h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></g>
         <g id="i-code"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></g>
       </defs>
     </svg>
@@ -127,6 +128,12 @@
               <a class="app" href="#hobbies">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-yarn" /></svg>
                 <span><span class="pl">Hobby</span><span class="en">Hobbies</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="app" href="#terminal">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-term" /></svg>
+                <span><span class="pl">Terminal</span><span class="en">Type commands</span></span>
               </a>
             </li>
             </ul>
@@ -258,6 +265,19 @@
                 </div>
               </li>
             </ul>
+          </section>
+
+          <section id="terminal" aria-labelledby="terminal-title">
+            <a class="back" href="#home">‹ <span lang="pl">Wróć</span> / Back</a>
+            <h2 id="terminal-title" class="win-title" tabindex="-1"><span class="pl">Terminal</span> <span class="en">Type <code>help</code> to see what you can do</span></h2>
+            <div class="term">
+              <!-- role="log" makes screen readers read out each new line -->
+              <div id="term-out" class="term-out" role="log" aria-live="polite"></div>
+              <form id="term-form" class="term-line" autocomplete="off">
+                <label for="term-in" class="prompt"><span lang="pl">gość</span>@kot-os:~$</label>
+                <input id="term-in" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="send" />
+              </form>
+            </div>
           </section>
         </main>
       </div>

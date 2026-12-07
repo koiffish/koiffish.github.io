@@ -17,6 +17,7 @@
    13. Cat logo moods
    14. App highlight, project start-up and window animations
    15. 404 page
+   16. Terminal app
    ========================================================================== */
 
 
@@ -1331,4 +1332,103 @@ a:hover {
 .lost-home:hover {
   background-color: var(--ametyst);
   color: var(--noc);
+}
+
+
+/* 16. Terminal app ----------------------------------------------------------
+   A dark screen inside the window: output lines on top, the prompt below. */
+.term {
+  display: flex;
+  flex-direction: column;
+  height: min(60dvh, 30rem);
+  padding: 1rem;
+  background-color: var(--bar);
+  border: 1px solid var(--royal);
+  border-radius: 14px;
+  font: 0.9rem/1.5 var(--mono);
+  color: var(--mleko);
+  cursor: text;
+}
+
+.term-out {
+  flex: 1;
+  overflow-y: auto; /* scrolls when there are more lines than fit */
+}
+
+.term-out p {
+  max-width: none;
+  margin: 0;
+  white-space: pre-wrap; /* keep the spaces that line up the columns */
+  overflow-wrap: anywhere;
+}
+
+/* What you typed, the quieter hints and the errors */
+.term-out .echo {
+  margin-top: 0.5rem;
+  color: var(--lawenda);
+}
+
+.term-out .dim {
+  color: var(--fiolet);
+}
+
+.term-out .error {
+  color: var(--red);
+}
+
+.term-line {
+  display: flex;
+  gap: 0.6ch;
+  align-items: center;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--royal);
+}
+
+.prompt {
+  flex: none;
+  color: var(--red);
+}
+
+#term-in {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem; /* big enough to tap on a phone */
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mleko);
+  font: inherit;
+  font-size: max(16px, 1em); /* 16px+ stops iPhones zooming in on tap */
+  caret-color: var(--red);
+}
+
+/* The whole line shows focus, so the input itself doesn't need a ring */
+#term-in:focus-visible {
+  outline: none;
+}
+
+.term-line:focus-within {
+  border-top-color: var(--red);
+}
+
+.win-title code {
+  font: inherit;
+  color: var(--mleko);
+}
+
+/* Five apps: on the phone home screen the Terminal tile spans both columns */
+@media (max-width: 600px) {
+  .apps li:last-of-type:nth-of-type(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .term {
+    height: calc(100dvh - 13rem);
+    font-size: 0.8rem;
+  }
+
+  .prompt .pl,
+  .prompt {
+    font-size: 0.8rem;
+  }
 }

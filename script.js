@@ -158,6 +158,7 @@ const appLines = {
   contact: "Napisz!", // "Write to me!"
   projects: "Patrz!", // "Look!"
   hobbies: "Gramy?",  // "Shall we play?"
+  terminal: "Pisz!",  // "Type!"
 };
 let reactTimer;
 
@@ -336,7 +337,9 @@ function showSection(hash, moveFocus = false) {
 
   if (moveFocus && !isHome) {
     reactToApp(target.id);
-    target.querySelector(".win-title").focus();
+    // The Terminal goes straight to its input, ready for typing
+    const focusHere = target.querySelector("#term-in") || target.querySelector(".win-title");
+    focusHere.focus();
     window.scrollTo(0, 0);
   }
 }
@@ -557,9 +560,12 @@ const groups = [
 ];
 
 // Loads the projects from the JSON file and adds them to the page
+let allProjects = []; // kept for the Terminal's "projects" command
+
 async function loadProjects() {
   const response = await fetch("projects.json");
   const projects = await response.json();
+  allProjects = projects;
   const list = document.getElementById("project-list");
   let cardCount = 0; // counts across all groups, for the start-up order
   // Sorts the projects by status and adds them to the page
@@ -582,6 +588,151 @@ async function loadProjects() {
   }
 }
 loadProjects();
+
+// Terminal app ------------------------------------------------------------
+// Visitors type a command, press Enter, and the answer is printed below.
+const termOut = document.getElementById("term-out");
+const termForm = document.getElementById("term-form");
+const termIn = document.getElementById("term-in");
+const typed = [];   // every command typed, for the arrow keys
+let typedPos = 0;   // where the arrow keys are in that list
+
+// Adds one line to the screen. "kind" picks a colour in the CSS.
+function print(text, kind = "") {
+  const line = document.createElement("p");
+  line.textContent = text;
+  if (kind) line.classList.add(kind);
+  termOut.append(line);
+}
+
+// Opens one of the apps, the same way clicking it in the sidebar does
+function openApp(name) {
+  history.pushState(null, "", `#${name}`);
+  showSection(`#${name}`, true);
+}
+
+// Each command is a function in this object, like a dict of functions in
+// Python: commands["help"]() runs the help command.
+// "args" is the list of words after the command name.
+const commands = {
+  help() {
+    print("Commands:");
+    print("  about       who I am");
+    print("  projects    what I've built and what's next");
+    print("  open <app>  open about, contact, projects or hobbies");
+    print("  ls          list the apps");
+    print("  cat         say hello to the cat");
+    print("  date        today's date and time");
+    print("  echo <text> print the text back");
+    print("  clear       clear the screen");
+  },
+  about() {
+    print("Kajetan Janiak");
+    print("Foundation Year at the University of Sheffield International College,");
+    print("progressing to Electrical and Electronic Engineering in 2027.");
+    print("Python for around three years, learning JavaScript now.");
+  },
+  whoami() {
+    print("gość (guest). The site belongs to Kajetan; type about.");
+  },
+  projects() {
+    if (allProjects.length === 0) {
+      print("Still loading, try again in a second.", "dim");
+      return;
+    }
+    for (const project of allProjects) {
+      // padEnd adds spaces until the text is 14 long, so the titles line up,
+      // like Python's f"{status:<14}"
+      print(`  ${project.status.padEnd(14)}${project.title}`);
+    }
+    print("Type open projects to see the details.", "dim");
+  },
+  ls() {
+    print("about.txt  contact.txt  projects/  hobbies.txt");
+  },
+  open(args) {
+    // "about.txt" and "projects/" work too, so ls and open fit together
+    const name = (args[0] || "").replace(".txt", "").replace("/", "");
+    if (["about", "contact", "projects", "hobbies"].includes(name)) {
+      print(`Opening ${name}…`, "dim");
+      setTimeout(() => openApp(name), 400);
+    } else {
+      print("Usage: open about | contact | projects | hobbies", "error");
+    }
+  },
+  cat(args) {
+    // In a real terminal, cat prints a file. Here it prints the cat.
+    if (args.length > 0) {
+      print(`cat: ${args[0]}: no such file. Did you mean the actual cat?`, "error");
+      return;
+    }
+    print(" /\\_/\\");
+    print("( o.o )  Miau!");
+    print(" > ω <");
+    meow(); // the logo in the sidebar meows too
+  },
+  kot(args) {
+    commands.cat(args); // kot is Polish for cat
+  },
+  date() {
+    print(new Date().toLocaleString("en-GB"));
+  },
+  echo(args) {
+    print(args.join(" ")); // like " ".join(args) in Python
+  },
+  sudo() {
+    print("Nice try. The cat is the only administrator here.", "error");
+  },
+  clear() {
+    termOut.replaceChildren();
+  },
+};
+
+// Runs one line of input
+function runCommand(input) {
+  print(`gość@kot-os:~$ ${input}`, "echo");
+  // trim() is Python's strip(). split(/\s+/) splits on any run of spaces.
+  const words = input.trim().split(/\s+/);
+  const name = words[0].toLowerCase();
+  const args = words.slice(1);
+  if (name === "") return;
+  // Object.hasOwn checks the command is really ours, like "name in commands"
+  if (Object.hasOwn(commands, name)) {
+    commands[name](args);
+  } else {
+    print(`${name}: command not found. Type help to see the commands.`, "error");
+  }
+  termOut.scrollTop = termOut.scrollHeight; // keep the newest line in view
+}
+
+termForm.addEventListener("submit", (event) => {
+  event.preventDefault(); // stop the browser reloading the page
+  const input = termIn.value;
+  if (input.trim()) typed.push(input);
+  typedPos = typed.length;
+  termIn.value = "";
+  runCommand(input);
+});
+
+// Up and Down bring back earlier commands, as in a real terminal
+termIn.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowUp" && typedPos > 0) {
+    typedPos -= 1;
+  } else if (event.key === "ArrowDown" && typedPos < typed.length) {
+    typedPos += 1;
+  } else {
+    return;
+  }
+  event.preventDefault(); // stop the cursor jumping to the start
+  termIn.value = typed[typedPos] || "";
+});
+
+// Clicking anywhere on the terminal puts the cursor in the input
+document.querySelector(".term").addEventListener("click", () => {
+  if (!window.getSelection().toString()) termIn.focus(); // unless selecting text
+});
+
+print("KOT OS terminal. Type help and press Enter.", "dim");
 
 // Back/Forward buttons: show the app in the URL
 window.addEventListener("popstate", () => {
