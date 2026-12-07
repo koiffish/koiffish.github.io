@@ -87,12 +87,15 @@ if (!reduceMotion) {
 }
 restartSleepTimer();
 
-// Eyes that follow you: the pupils slide a little towards the pointer.
-// Math.atan2(dy, dx) gives the angle to the pointer, the same as Python's
-// math.atan2. The CSS reads --ex and --ey and moves each eye by that much.
-const EYE_REACH = 3.5; // how far the eyes can move, in the SVG's own units
-let lookFrame = null;  // stops us measuring more than once per frame
-let glancing = false;  // true while the cat is looking at an app it opened
+// Glances: every so often the cat looks over at where your pointer was,
+// holds it for a moment, then looks ahead again. Math.atan2(dy, dx) gives
+// the angle to that spot, the same as Python's math.atan2. The CSS reads
+// --ex and --ey and slides each eye by that much.
+const EYE_REACH = 3.5;  // how far the eyes can move, in the SVG's own units
+const GLANCE_HOLD = 900; // ms the cat keeps looking before it looks ahead
+let glancing = false;   // true while the cat is looking at something
+let lastPointer = null; // where the pointer was last seen, if anywhere
+let glanceTimer;
 
 function lookAt(x, y) {
   const box = catSvg.getBoundingClientRect();
@@ -100,22 +103,51 @@ function lookAt(x, y) {
   const dx = x - (box.left + box.width / 2);
   const dy = y - (box.top + box.height / 2);
   const angle = Math.atan2(dy, dx);
-  // Close to the cat the eyes move less, so they don't flick about
+  // Close to the cat the eyes move less, so they don't cross
   const reach = Math.min(Math.hypot(dx, dy) / 150, 1) * EYE_REACH;
   catSvg.style.setProperty("--ex", `${Math.cos(angle) * reach}px`);
   catSvg.style.setProperty("--ey", `${Math.sin(angle) * reach}px`);
 }
 
+function lookAhead() {
+  catSvg.style.setProperty("--ex", "0px");
+  catSvg.style.setProperty("--ey", "0px");
+  glancing = false;
+}
+
+// Looks at a spot for a moment, then back ahead
+function glance(x, y) {
+  clearTimeout(glanceTimer);
+  glancing = true;
+  lookAt(x, y);
+  glanceTimer = setTimeout(lookAhead, GLANCE_HOLD);
+}
+
+// Only remembers the position; nothing moves until the next glance
+window.addEventListener("pointermove", (event) => {
+  lastPointer = { x: event.clientX, y: event.clientY };
+}, { passive: true });
+
+// Books the next glance after a random wait, like the blinks above
+function scheduleGlance() {
+  const wait = 5000 + Math.random() * 6000; // somewhere from 5 to 11 s
+  setTimeout(() => {
+    if (catSvg.dataset.mood === "idle" && !glancing) {
+      if (lastPointer) {
+        glance(lastPointer.x, lastPointer.y);
+      } else {
+        // No pointer yet (phones): a look to one side, picked at random
+        const box = catSvg.getBoundingClientRect();
+        const side = Math.random() < 0.5 ? -200 : 200;
+        glance(box.left + side, box.top + 40);
+      }
+    }
+    scheduleGlance();
+  }, wait);
+}
+
 if (!reduceMotion) {
-  window.addEventListener("pointermove", (event) => {
-    if (glancing || lookFrame) return;
-    // requestAnimationFrame waits for the next screen refresh, so a fast
-    // mouse (hundreds of events a second) only moves the eyes 60 times a second
-    lookFrame = requestAnimationFrame(() => {
-      lookAt(event.clientX, event.clientY);
-      lookFrame = null;
-    });
-  }, { passive: true });
+  scheduleGlance();
 }
 
 // When you open an app, the cat glances at it and says something about it.
@@ -126,6 +158,7 @@ const appLines = {
   contact: "Napisz!", // "Write to me!"
   projects: "Patrz!", // "Look!"
   hobbies: "Gramy?",  // "Shall we play?"
+  terminal: "Pisz!",  // "Type!"
 };
 let reactTimer;
 
@@ -135,12 +168,10 @@ function reactToApp(id) {
   catSay.textContent = appLines[id] || "";
   if (!reduceMotion) {
     const win = document.getElementById(id).getBoundingClientRect();
-    lookAt(win.left + win.width / 2, win.top + 120);
-    glancing = true;
+    glance(win.left + win.width / 2, win.top + 120);
   }
   reactTimer = setTimeout(() => {
     catSay.textContent = "";
-    glancing = false;
   }, 1500);
 }
 
@@ -306,7 +337,9 @@ function showSection(hash, moveFocus = false) {
 
   if (moveFocus && !isHome) {
     reactToApp(target.id);
-    target.querySelector(".win-title").focus();
+    // The Terminal goes straight to its input, ready for typing
+    const focusHere = target.querySelector("#term-in") || target.querySelector(".win-title");
+    focusHere.focus();
     window.scrollTo(0, 0);
   }
 }
@@ -527,9 +560,12 @@ const groups = [
 ];
 
 // Loads the projects from the JSON file and adds them to the page
+let allProjects = []; // kept for the Terminal's "projects" command
+
 async function loadProjects() {
   const response = await fetch("projects.json");
   const projects = await response.json();
+  allProjects = projects;
   const list = document.getElementById("project-list");
   let cardCount = 0; // counts across all groups, for the start-up order
   // Sorts the projects by status and adds them to the page
@@ -552,6 +588,214 @@ async function loadProjects() {
   }
 }
 loadProjects();
+
+// Terminal app ------------------------------------------------------------
+// Visitors type a command, press Enter, and the answer is printed below.
+const termOut = document.getElementById("term-out");
+const termForm = document.getElementById("term-form");
+const termIn = document.getElementById("term-in");
+const typed = [];   // every command typed, for the arrow keys
+let typedPos = 0;   // where the arrow keys are in that list
+
+// Adds one line to the screen. "kind" picks a colour in the CSS.
+function print(text, kind = "") {
+  const line = document.createElement("p");
+  line.textContent = text;
+  if (kind) line.classList.add(kind);
+  termOut.append(line);
+}
+
+// Opens one of the apps, the same way clicking it in the sidebar does
+function openApp(name) {
+  history.pushState(null, "", `#${name}`);
+  showSection(`#${name}`, true);
+}
+
+// Each command is a function in this object, like a dict of functions in
+// Python: commands["help"]() runs the help command.
+// "args" is the list of words after the command name.
+const commands = {
+  help() {
+    print("Commands:");
+    print("  about       who I am");
+    print("  projects    what I've built and what's next");
+    print("  contact     how to reach me");
+    print("  open <app>  open about, contact, projects or hobbies");
+    print("  ls          list the apps");
+    print("  cat         say hello to the cat");
+    print("  date        today's date and time");
+    print("  echo <text> print the text back");
+    print("  clear       clear the screen");
+  },
+  about() {
+    print("Kajetan Janiak");
+    print("Foundation Year at the University of Sheffield International College,");
+    print("progressing to Electrical and Electronic Engineering in 2027.");
+    print("Python for around three years, learning JavaScript now.");
+  },
+  contact() {
+    // Reads the address from the Contact app, so it's only written once
+    print(`Email   ${emailLink.textContent.trim()}`);
+    print("GitHub  github.com/koiffish");
+    print("Type open contact to copy the email address.", "dim");
+  },
+  whoami() {
+    print("gość (guest). The site belongs to Kajetan; type about.");
+  },
+  projects() {
+    if (allProjects.length === 0) {
+      print("Still loading, try again in a second.", "dim");
+      return;
+    }
+    for (const project of allProjects) {
+      // padEnd adds spaces until the text is 14 long, so the titles line up,
+      // like Python's f"{status:<14}"
+      print(`  ${project.status.padEnd(14)}${project.title}`);
+    }
+    print("Type open projects to see the details.", "dim");
+  },
+  ls() {
+    print("about.txt  contact.txt  projects/  hobbies.txt");
+  },
+  open(args) {
+    // "about.txt" and "projects/" work too, so ls and open fit together
+    const name = (args[0] || "").replace(".txt", "").replace("/", "");
+    if (["about", "contact", "projects", "hobbies"].includes(name)) {
+      print(`Opening ${name}…`, "dim");
+      setTimeout(() => openApp(name), 400);
+    } else {
+      print("Usage: open about | contact | projects | hobbies", "error");
+    }
+  },
+  cat(args) {
+    // In a real terminal, cat prints a file. Here it prints the cat.
+    if (args.length > 0) {
+      print(`cat: ${args[0]}: no such file. Did you mean the actual cat?`, "error");
+      return;
+    }
+    print(" /\\_/\\");
+    print("( o.o )  Miau!");
+    print(" > ω <");
+    meow(); // the logo in the sidebar meows too
+  },
+  kot(args) {
+    commands.cat(args); // kot is Polish for cat
+  },
+  date() {
+    print(new Date().toLocaleString("en-GB"));
+  },
+  echo(args) {
+    print(args.join(" ")); // like " ".join(args) in Python
+  },
+  sudo() {
+    print("Nice try. The cat is the only administrator here.", "error");
+  },
+  clear() {
+    termOut.replaceChildren();
+  },
+};
+
+// Runs one line of input
+function runCommand(input) {
+  print(`gość@kot-os:~$ ${input}`, "echo");
+  // trim() is Python's strip(). split(/\s+/) splits on any run of spaces.
+  const words = input.trim().split(/\s+/);
+  const name = words[0].toLowerCase();
+  const args = words.slice(1);
+  if (name === "") return;
+  // Object.hasOwn checks the command is really ours, like "name in commands"
+  if (Object.hasOwn(commands, name)) {
+    commands[name](args);
+  } else {
+    print(`${name}: command not found. Type help to see the commands.`, "error");
+  }
+  termOut.scrollTop = termOut.scrollHeight; // keep the newest line in view
+}
+
+termForm.addEventListener("submit", (event) => {
+  event.preventDefault(); // stop the browser reloading the page
+  const input = termIn.value;
+  if (input.trim()) typed.push(input);
+  typedPos = typed.length;
+  termIn.value = "";
+  runCommand(input);
+});
+
+// Up and Down bring back earlier commands, as in a real terminal
+termIn.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowUp" && typedPos > 0) {
+    typedPos -= 1;
+  } else if (event.key === "ArrowDown" && typedPos < typed.length) {
+    typedPos += 1;
+  } else {
+    return;
+  }
+  event.preventDefault(); // stop the cursor jumping to the start
+  termIn.value = typed[typedPos] || "";
+});
+
+// Clicking anywhere on the terminal puts the cursor in the input
+document.querySelector(".term").addEventListener("click", () => {
+  if (!window.getSelection().toString()) termIn.focus(); // unless selecting text
+});
+
+print("KOT OS terminal. Type help and press Enter.", "dim");
+
+// PL/EN switch ---------------------------------------------------------------
+// Every element with data-i18n="key" has a Polish version in pl.js. The
+// English text is read from the page itself when it loads, so it's only
+// written once (in index.html).
+const os = document.querySelector(".os");
+const langSwitch = document.getElementById("lang-switch");
+const translatable = document.querySelectorAll("[data-i18n]");
+const english = {};
+for (const element of translatable) {
+  // dataset.i18n reads the data-i18n attribute
+  english[element.dataset.i18n] = element.textContent;
+}
+
+// Puts every translatable element into one language
+function applyLanguage(lang) {
+  const words = lang === "pl" ? polish : english;
+  for (const element of translatable) {
+    element.textContent = words[element.dataset.i18n];
+  }
+  document.documentElement.lang = lang === "pl" ? "pl" : "en-GB";
+  document.body.dataset.lang = lang;
+  langSwitch.setAttribute("aria-label", lang === "pl"
+    ? "English / przełącz na angielski"
+    : "Polski / switch to Polish");
+  localStorage.setItem("lang", lang);
+}
+
+// The glitch: the window shakes and splits for 0.65 s. Halfway through,
+// while it's at its messiest, the words are swapped, so you never see the
+// change happen. The cat drops asleep and wakes up happy at the end.
+const GLITCH_LENGTH = 650;
+let glitchTimers = [];
+
+function switchLanguage() {
+  const next = document.body.dataset.lang === "pl" ? "en" : "pl";
+  if (reduceMotion) {
+    applyLanguage(next); // no shaking or flicker, just the new words
+    return;
+  }
+  for (const timer of glitchTimers) clearTimeout(timer);
+  os.classList.remove("glitching");
+  void os.offsetWidth; // reading a size makes the browser restart the animation
+  os.classList.add("glitching");
+  setMood(catSvg, "asleep");
+  glitchTimers = [
+    setTimeout(() => applyLanguage(next), GLITCH_LENGTH / 2),
+    setTimeout(() => {
+      os.classList.remove("glitching");
+      meow(); // back to life, happy
+    }, GLITCH_LENGTH),
+  ];
+}
+
+langSwitch.addEventListener("click", switchLanguage);
+applyLanguage(localStorage.getItem("lang") === "pl" ? "pl" : "en");
 
 // Contact: copy the email address -----------------------------------------
 const emailLink = document.getElementById("email-link");
