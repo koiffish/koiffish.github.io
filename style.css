@@ -643,6 +643,40 @@ a:hover {
   margin: 0 0 0.75rem;
 }
 
+/* "Read the essay" button under the readouts */
+.scan-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 1.5rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  background-color: var(--royal);
+  font: 600 1rem var(--ui);
+  text-decoration: none;
+}
+
+/* The grade sits under the summary like a small status readout */
+.scan-grade {
+  display: inline-block;
+  padding: 0.15rem 0.65rem;
+  border: 1px solid var(--lawenda);
+  border-radius: 999px;
+  font: 500 0.85rem var(--mono);
+  color: var(--mleko);
+}
+
+.scan-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--fiolet);
+}
+
+.scan-link:hover {
+  background-color: var(--ametyst);
+  color: var(--noc);
+}
+
 #dialog-close {
   position: absolute;
   top: 0.5rem;

@@ -573,7 +573,16 @@ function openProject(project, card) {
   const summary = document.createElement("p");
   summary.textContent = project.summary;
   about.append(summary);
-  addList(about, "Części", "Parts", project.parts);
+  // An optional result, such as the grade the work received
+  if (project.grade) {
+    const grade = document.createElement("p");
+    grade.classList.add("scan-grade");
+    grade.textContent = project.grade;
+    about.append(grade);
+  }
+  // Software projects call this list "Tools and setup" instead of "Parts"
+  const [partsPl, partsEn] = project.partsHeading ?? ["Części", "Parts"];
+  addList(about, partsPl, partsEn, project.parts);
   body.append(about);
 
   if (project.stages) {
@@ -614,6 +623,24 @@ function openProject(project, card) {
   }
 
   content.append(body);
+
+  // Proof of work: a link to the real thing (the essay PDF), if there is one
+  if (project.link) {
+    const link = document.createElement("a");
+    link.classList.add("scan-link");
+    link.href = project.link.href;
+    link.target = "_blank"; // opens in a new tab, so the site stays open
+    link.rel = "noopener";
+    link.textContent = `${project.link.label} (${project.link.detail})`;
+    content.append(link);
+    // An optional short note next to the button, e.g. what's missing
+    if (project.link.note) {
+      const note = document.createElement("p");
+      note.classList.add("scan-note");
+      note.textContent = project.link.note;
+      content.append(note);
+    }
+  }
 
   dialog.showModal();
 
