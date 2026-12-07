@@ -486,6 +486,7 @@ a:hover {
 /* After a successful copy the button turns red for a moment */
 .row-action.done {
   border-color: var(--red);
+  background-color: transparent; /* keeps the red text readable */
   color: var(--red);
 }
 
