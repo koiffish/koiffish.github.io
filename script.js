@@ -307,6 +307,7 @@ const sections = document.querySelectorAll("main > section");
 // moveFocus is true when you opened it yourself, so keyboard and screen
 // reader users land on the app's title instead of staying in the sidebar.
 function showSection(hash, moveFocus = false) {
+  cancelPendingSwitch();
   const isHome = hash === "" || hash === "#home";
   // getElementById takes the name without the "#"; slice(1) cuts it off,
   // like hash[1:] in Python
@@ -375,30 +376,61 @@ document.fonts.ready.then(moveHighlight);
 
 // Exit animation: fades the open app out, then runs whatever comes next.
 // "next" is a function passed in as a value, just like passing a function
-// to sorted(key=...) in Python. If you click again mid-fade, the first
-// switch is skipped and only the newest one happens.
+// to sorted(key=...) in Python.
+// pendingSwitch holds the step waiting for the fade to finish. If you click
+// another app mid-fade, the fade carries on and only the newest click runs,
+// so the old app never jumps back into view.
 let pendingSwitch = null;
 
+// Drops a waiting switch. showSection calls this, so opening an app any
+// other way (terminal, Back button) can't be undone by a late fade.
+function cancelPendingSwitch() {
+  if (!pendingSwitch) return;
+  pendingSwitch.section.classList.remove("leaving");
+  pendingSwitch.section.removeEventListener("animationend", pendingSwitch.done);
+  pendingSwitch = null;
+}
+
 function leaveThen(next) {
+  if (pendingSwitch) {
+    pendingSwitch.next = next; // still fading: just change where we're going
+    return;
+  }
   const current = document.querySelector("main > section.active");
   const onHomeScreen = document.body.dataset.view === "home";
-  if (pendingSwitch) {
-    pendingSwitch.section.classList.remove("leaving");
-    pendingSwitch = null;
-  }
-  if (reduceMotion || onHomeScreen || !current) {
+  // getAnimations() lists the animations running on an element itself. If
+  // the app is still fading in, fading it out from the start would make it
+  // flash, so switch straight away instead.
+  const stillOpening = current && current.getAnimations().length > 0;
+  if (reduceMotion || onHomeScreen || !current || stillOpening) {
     next();
     return;
   }
-  pendingSwitch = { section: current };
-  const thisSwitch = pendingSwitch;
+
+  const done = (event) => {
+    // animationend "bubbles up" from rows and lights inside the app too, so
+    // only react to the app's own fade
+    if (event.target !== current) return;
+    const step = pendingSwitch.next;
+    cancelPendingSwitch();
+    step();
+  };
+  pendingSwitch = { section: current, next, done };
   current.classList.add("leaving");
-  current.addEventListener("animationend", () => {
-    if (pendingSwitch !== thisSwitch) return; // a newer click took over
-    current.classList.remove("leaving");
-    pendingSwitch = null;
-    next();
-  }, { once: true });
+  current.addEventListener("animationend", done);
+}
+
+// Marks an app as current in the sidebar and slides the highlight to it.
+// Done straight away on a click, so the sidebar answers before the fade ends.
+function markCurrent(hash) {
+  for (const link of links) {
+    if (link.getAttribute("href") === hash) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+  moveHighlight();
 }
 
 // App and Back links: update the URL, then show that app (or home)
@@ -406,13 +438,19 @@ for (const link of document.querySelectorAll(".apps a, .back")) {
   link.addEventListener("click", (event) => {
     event.preventDefault();
     const hash = link.getAttribute("href");
+    // Skip if that app is already open, or a running fade is heading there.
+    // ?. gives undefined instead of an error if nothing is found.
+    const openNow = `#${document.querySelector("main > section.active")?.id}`;
+    const heading = pendingSwitch ? location.hash : openNow;
+    if (hash === heading && document.body.dataset.view === "app") {
+      return;
+    }
     // Remember which app was open, before showSection changes it
     const cameFrom = document.querySelector('.apps a[aria-current="page"]');
-    if (hash === `#${document.querySelector("main > section.active")?.id}` &&
-        document.body.dataset.view === "app") {
-      return; // that app is already open
-    }
     history.pushState(null, "", hash);
+    if (hash !== "#home") {
+      markCurrent(hash);
+    }
     leaveThen(() => {
       showSection(hash, true);
       if (hash === "#home" && cameFrom) {
