@@ -788,6 +788,7 @@ const commands = {
     print("Commands:");
     print("  about       who I am");
     print("  projects    what I've built and what's next");
+    print("  now         what I'm working on this term");
     print("  contact     how to reach me");
     print("  open <app>  open about, contact, projects or hobbies");
     print("  ls          list the apps");
@@ -801,6 +802,15 @@ const commands = {
     print("Foundation Year at the University of Sheffield International College,");
     print("progressing to Electrical and Electronic Engineering in 2027.");
     print("Python for around three years, learning JavaScript now.");
+  },
+  now() {
+    // Reads the lines from the Now panel in About, so they're only written
+    // once. querySelectorAll finds every matching element, like a list.
+    print(document.querySelector(".now-date").textContent);
+    for (const line of document.querySelectorAll(".now-list li")) {
+      const [tag, text] = line.children; // unpacking, like tag, text = ... in Python
+      print(`  ${tag.textContent.padEnd(10)}${text.textContent}`);
+    }
   },
   contact() {
     // Reads the address from the Contact app, so it's only written once

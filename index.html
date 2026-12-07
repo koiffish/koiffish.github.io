@@ -192,10 +192,10 @@
       <span class="tag">(●)</span></pre>
               <div class="fetch-info">
                 <p class="fetch-host">kajetan@kot-os</p>
-                <p class="fetch-name">Kajetan<br />Janiak</p>
+                <p class="fetch-name">Kajetan <br />Janiak</p>
                 <dl class="fetch-specs">
                   <div><dt data-i18n="specCourse">Course</dt><dd data-i18n="specCourseVal">Electrical &amp; Electronic Engineering, Sheffield, from 2027</dd></div>
-                  <div><dt data-i18n="specNow">Now</dt><dd data-i18n="specNowVal">Foundation Year, USIC</dd></div>
+                  <div><dt data-i18n="specNow">Studying</dt><dd data-i18n="specNowVal">Foundation Year, USIC</dd></div>
                   <div><dt data-i18n="specLang">Languages</dt><dd data-i18n="specLangVal">Python (3 years), JavaScript (learning)</dd></div>
                   <div><dt data-i18n="specNext">Next build</dt><dd data-i18n="specNextVal">RC car on an ESP32</dd></div>
                   <div><dt data-i18n="specOff">After Hours</dt><dd data-i18n="specOffVal">Volleyball (4 years), bouldering (first V5)</dd></div>
@@ -216,25 +216,34 @@
                 </div>
               </div>
             </div>
-            <p data-i18n="bio1">
-              I'm Kajetan Janiak, a Foundation Year student at the University of
-              Sheffield International College, progressing to Electrical and
-              Electronic Engineering.
-            </p>
-            <p data-i18n="bio2">
-              I got into computers during the COVID lockdown, and I've been
-              interested in both the hardware and the software side ever since. For
-              my IB, I built my own game, and for my Extended Essay I researched AI
-              and programmed a model that recognises hand-drawn numbers. Next, I'm
-              building an RC car from scratch, using the iForge makerspace at the
-              Diamond.
-            </p>
-            <p data-i18n="bio3">
-              I've been using Python for around three years, and I'm learning to use
-              the iForge equipment confidently so I can design and build my own
-              projects. Outside engineering, I've been playing volleyball for almost
-              four years, and it's a big passion of mine.
-            </p>
+            <!-- A short bio beside the Now panel. The specs above already
+                 cover the course, Python and volleyball, so the bio tells
+                 the story instead of repeating them. -->
+            <div class="about-more">
+              <p class="bio" data-i18n="bio">
+                I got into computers during the COVID lockdown, and I've been
+                interested in both hardware and software ever since. For my IB,
+                I built my own game, and for my Extended Essay I programmed an
+                AI model that recognises hand-drawn numbers. Now I'm learning to
+                use the iForge makerspace at the Diamond, so I can design and
+                build my own projects, starting with an RC car.
+              </p>
+
+              <!-- Now: what I'm doing this term, like a running process list.
+                   Update it (and the date) whenever things change. -->
+              <div class="now" role="group" aria-labelledby="now-title">
+                <div class="now-bar">
+                  <h3 id="now-title" class="now-title"><span lang="pl">Teraz</span> / Now</h3>
+                  <p class="now-date" data-i18n="nowDate">updated Dec 2026</p>
+                </div>
+                <ul class="now-list">
+                  <li><span class="now-tag" data-i18n="nowStudyTag">studying</span> <span data-i18n="nowStudy">Foundation Year at USIC, first term</span></li>
+                  <li><span class="now-tag" data-i18n="nowCodeTag">learning</span> <span data-i18n="nowCode">JavaScript, by building this site</span></li>
+                  <li><span class="now-tag" data-i18n="nowBuildTag">planning</span> <span data-i18n="nowBuild">A phone-controlled RC car on an ESP32-C3</span></li>
+                  <li><span class="now-tag" data-i18n="nowTrainTag">training</span> <span data-i18n="nowTrain">Volleyball, and a V6 bouldering project</span></li>
+                </ul>
+              </div>
+            </div>
 
           </section>
 
