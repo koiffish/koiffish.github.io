@@ -18,6 +18,7 @@
    14. App highlight, project start-up and window animations
    15. 404 page
    16. Terminal app
+   17. PL/EN switch and the glitch
    ========================================================================== */
 
 
@@ -1430,5 +1431,194 @@ a:hover {
   .prompt .pl,
   .prompt {
     font-size: 0.8rem;
+  }
+}
+
+
+/* 17. PL/EN switch and the glitch -------------------------------------------- */
+.lang-switch {
+  display: inline-flex;
+  min-height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--royal);
+  border-radius: 999px;
+  overflow: hidden;
+  background: transparent;
+  font: 500 0.75rem var(--mono);
+  cursor: pointer;
+}
+
+.lang-switch span {
+  padding: 0.2rem 0.55rem;
+  color: var(--fiolet);
+}
+
+/* The language that's on gets the red, the "live" colour */
+body:not([data-lang="pl"]) .lang-en,
+[data-lang="pl"] .lang-pl {
+  background-color: var(--red);
+  color: var(--noc);
+}
+
+.lang-switch:hover {
+  border-color: var(--red);
+}
+
+/* On phones the tap area grows to 44px without making the pill look big */
+@media (max-width: 600px) {
+  .lang-switch {
+    position: relative;
+  }
+
+  .lang-switch::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.25rem;
+  }
+}
+
+/* The takeover bar: hidden until the glitch */
+.os {
+  position: relative;
+}
+
+.takeover {
+  position: absolute;
+  top: 45%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: none;
+  padding: 0.6rem 1rem;
+  background-color: var(--red);
+  color: var(--noc);
+  font: 600 clamp(0.9rem, 2.5vw, 1.25rem) var(--mono);
+  letter-spacing: 0.1em;
+  text-align: center;
+  pointer-events: none;
+}
+
+.glitching .takeover {
+  display: block;
+  animation: takeover 650ms steps(1, end) both;
+}
+
+/* The whole desk jolts: slices of it jump sideways (clip-path picks a
+   horizontal strip, translate moves it) while the colours split into a
+   red and a purple ghost (two drop-shadows offset left and right) */
+.glitching .desk {
+  animation: glitch-slice 650ms steps(1, end) both;
+}
+
+/* Scanlines and static over everything, only while glitching */
+.glitching::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background:
+    repeating-linear-gradient(0deg, #0c071699 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(90deg, #ff4d5e14 0 3px, transparent 3px 7px);
+  pointer-events: none;
+  animation: static-jitter 650ms steps(6, end) both;
+}
+
+@keyframes glitch-slice {
+  0% {
+    clip-path: inset(0);
+    transform: none;
+    filter: none;
+  }
+  10% {
+    clip-path: inset(0);
+    transform: translateX(-10px);
+    filter: drop-shadow(5px 0 var(--red)) drop-shadow(-5px 0 var(--ametyst));
+  }
+  20% {
+    clip-path: inset(15% 0 45% 0);
+    transform: translateX(18px);
+  }
+  30% {
+    clip-path: inset(0);
+    transform: translateX(6px) skewX(-5deg);
+    filter: drop-shadow(-6px 0 var(--red)) drop-shadow(6px 0 var(--ametyst));
+  }
+  45% {
+    clip-path: inset(50% 0 10% 0);
+    transform: translateX(-16px);
+  }
+  60% {
+    clip-path: inset(0);
+    transform: translateX(-4px);
+    filter: drop-shadow(3px 0 var(--red)) drop-shadow(-3px 0 var(--ametyst));
+  }
+  75% {
+    clip-path: inset(0 0 70% 0);
+    transform: translateX(10px);
+  }
+  88%,
+  100% {
+    clip-path: inset(0);
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes static-jitter {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 0 -24px, 40px 0;
+  }
+}
+
+@keyframes takeover {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(8px) scaleY(1.4);
+  }
+  60% {
+    transform: none;
+  }
+  80% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0;
+  }
+}
+
+/* Less motion: no glitch at all; the words just change */
+@media (prefers-reduced-motion: reduce) {
+  .glitching .desk,
+  .glitching .takeover,
+  .glitching::after {
+    animation: none;
+    display: none;
+  }
+
+  .glitching .desk {
+    display: grid;
+  }
+}
+
+/* Small phones: the connection label hides (the light stays, and screen
+   readers still hear the words), so the clock fits on one line */
+@media (max-width: 420px) {
+  #net-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

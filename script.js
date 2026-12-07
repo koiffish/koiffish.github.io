@@ -734,6 +734,62 @@ document.querySelector(".term").addEventListener("click", () => {
 
 print("KOT OS terminal. Type help and press Enter.", "dim");
 
+// PL/EN switch ---------------------------------------------------------------
+// Every element with data-i18n="key" has a Polish version in pl.js. The
+// English text is read from the page itself when it loads, so it's only
+// written once (in index.html).
+const os = document.querySelector(".os");
+const langSwitch = document.getElementById("lang-switch");
+const translatable = document.querySelectorAll("[data-i18n]");
+const english = {};
+for (const element of translatable) {
+  // dataset.i18n reads the data-i18n attribute
+  english[element.dataset.i18n] = element.textContent;
+}
+
+// Puts every translatable element into one language
+function applyLanguage(lang) {
+  const words = lang === "pl" ? polish : english;
+  for (const element of translatable) {
+    element.textContent = words[element.dataset.i18n];
+  }
+  document.documentElement.lang = lang === "pl" ? "pl" : "en-GB";
+  document.body.dataset.lang = lang;
+  langSwitch.setAttribute("aria-label", lang === "pl"
+    ? "English / przełącz na angielski"
+    : "Polski / switch to Polish");
+  localStorage.setItem("lang", lang);
+}
+
+// The glitch: the window shakes and splits for 0.65 s. Halfway through,
+// while it's at its messiest, the words are swapped, so you never see the
+// change happen. The cat drops asleep and wakes up happy at the end.
+const GLITCH_LENGTH = 650;
+let glitchTimers = [];
+
+function switchLanguage() {
+  const next = document.body.dataset.lang === "pl" ? "en" : "pl";
+  if (reduceMotion) {
+    applyLanguage(next); // no shaking or flicker, just the new words
+    return;
+  }
+  for (const timer of glitchTimers) clearTimeout(timer);
+  os.classList.remove("glitching");
+  void os.offsetWidth; // reading a size makes the browser restart the animation
+  os.classList.add("glitching");
+  setMood(catSvg, "asleep");
+  glitchTimers = [
+    setTimeout(() => applyLanguage(next), GLITCH_LENGTH / 2),
+    setTimeout(() => {
+      os.classList.remove("glitching");
+      meow(); // back to life, happy
+    }, GLITCH_LENGTH),
+  ];
+}
+
+langSwitch.addEventListener("click", switchLanguage);
+applyLanguage(localStorage.getItem("lang") === "pl" ? "pl" : "en");
+
 // Back/Forward buttons: show the app in the URL
 window.addEventListener("popstate", () => {
   showSection(location.hash);
