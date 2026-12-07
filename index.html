@@ -8,6 +8,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="images/cat.svg" type="image/svg+xml" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kajetan Janiak | Portfolio</title>
@@ -29,6 +30,13 @@
     <script src="script.js" defer></script>
   </head>
   <body>
+    <!-- Runs before the page is first drawn: on phones, pick the home screen
+         or an app straight away, so the layout doesn't jump when script.js
+         loads (Lighthouse calls that a "layout shift") -->
+    <script>
+      document.body.dataset.view =
+        location.hash === "" || location.hash === "#home" ? "home" : "app";
+    </script>
     <div id="boot" class="boot" data-step="1" aria-hidden="true" hidden>
       <!-- Round loading bar around the cat. pathLength="100" lets script.js
            fill it in percent, without working out the circle's real length -->
@@ -52,7 +60,7 @@
         Esc to skip
       </p>
     </div>
-    <a href="#main" class="skip-link" data-i18n="skip">Skip to content</a>
+    <a href="#app" class="skip-link" data-i18n="skip">Skip to content</a>
     <!-- Icons, drawn once and reused with <use href="#i-..."> -->
     <svg class="icon-defs" aria-hidden="true" focusable="false">
       <defs>
@@ -71,22 +79,27 @@
          app on the left and the app sidebar on the right. On phones the
          sidebar becomes a home screen of app tiles (see style.css, part 11). -->
     <div class="os">
-      <div class="statusbar">
+      <header class="statusbar">
         <b>KOT OS</b>
         <span class="net"><span class="dot" aria-hidden="true"></span><span id="net-label"><span lang="pl">Połączono</span> / connected</span></span>
         <span class="spacer"></span>
         <!-- Switches the page between English and Polish (script.js) -->
-        <button id="lang-switch" class="lang-switch" type="button" aria-label="Polski / switch to Polish">
+        <!-- The hidden words are part of the button's name, so screen readers
+             say "EN PL" (the words on screen) and then what it does -->
+        <button id="lang-switch" class="lang-switch" type="button">
           <span class="lang-en">EN</span><span class="lang-pl">PL</span>
+          <span class="visually-hidden" id="lang-hint">Polski / switch to Polish</span>
         </button>
         <time id="clock"></time>
-      </div>
+      </header>
 
       <!-- Shown for a moment while the language switches (the glitch) -->
       <div class="takeover" aria-hidden="true"><span lang="pl">ZMIANA JĘZYKA</span> / switching language</div>
 
-      <div class="desk">
-        <aside class="side">
+      <!-- main holds the sidebar and the app window, so phones still have a
+           main area on the home screen, when the app window is hidden -->
+      <main id="main" class="desk">
+        <div class="side">
           <header class="brand">
             <div class="logo">
               <!-- The cat logo. It blinks, meows when pressed and falls asleep
@@ -161,9 +174,9 @@
             </li>
             </ul>
           </nav>
-        </aside>
+        </div>
 
-        <main id="main" class="win">
+        <div id="app" class="win">
           <section id="about" class="active" aria-labelledby="about-title">
           <a class="back" href="#home">‹ <span lang="pl">Wróć</span> / Back</a>
           <h2 id="about-title" class="win-title" tabindex="-1"><span class="pl" lang="pl">O mnie</span> <span class="en">About</span></h2>
@@ -320,11 +333,12 @@
               </form>
             </div>
           </section>
-        </main>
-      </div>
+        </div>
+      </main>
 
       <footer class="dock">
         <p>&copy; <span id="year">2026</span> Kajetan Janiak</p>
+        <a class="dock-link" href="accessibility.html"><span lang="pl">Dostępność</span> / Accessibility</a>
         <button id="replay-boot" class="replay-boot" type="button">
           <span lang="pl">Uruchom ponownie</span> / replay start-up
         </button>
@@ -342,21 +356,21 @@
                 <li class="row">
                   <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cap" /></svg>
                   <div>
-                    <h4>University of Sheffield</h4>
+                    <h3>University of Sheffield</h3>
                     <p data-i18n="edu1">Bachelor's in Electrical and Electronic Engineering · 2027 to 2030 (expected)</p>
                   </div>
                 </li>
                 <li class="row">
                   <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cap" /></svg>
                   <div>
-                    <h4>University of Sheffield International College</h4>
+                    <h3>University of Sheffield International College</h3>
                     <p data-i18n="edu2">Foundation Year · 2026 to 2027</p>
                   </div>
                 </li>
                 <li class="row">
                   <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cap" /></svg>
                   <div>
-                    <h4>The British School of Warsaw</h4>
+                    <h3>The British School of Warsaw</h3>
                     <p data-i18n="edu3">2015 to 2026 · International Baccalaureate Diploma, 2024 to 2026</p>
                   </div>
                 </li>
