@@ -2272,3 +2272,143 @@ body:not([data-lang="pl"]) .lang-en,
 .statement-home:hover {
   text-decoration: underline;
 }
+
+
+/* 21. Bio and the Now panel (bottom of About) --------------------------------
+   On wide screens the bio and Now sit side by side, so About fits on a
+   laptop screen without scrolling. On narrower screens they stack. */
+.about-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: start;
+}
+
+.bio {
+  margin: 0;
+}
+
+/* Styled like a small terminal window: a title bar, then one line per task */
+.now {
+  overflow: hidden;
+  background-color: #0c0716e6;
+  border: 1px solid var(--royal);
+  border-radius: 14px;
+}
+
+.now-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--royal);
+}
+
+/* The red "live" dot from the status bar: this panel is what's happening now */
+.now-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.now-title::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--red);
+  vertical-align: 2px;
+}
+
+.now-date {
+  margin: 0;
+  font: 0.75rem var(--mono);
+  color: var(--fiolet);
+}
+
+.now-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.75rem 1rem 0.9rem;
+  list-style: none;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--mleko);
+}
+
+/* Tag and text side by side; the tags share one column width */
+.now-list li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.now-tag {
+  font: 0.8rem/1.8 var(--mono);
+  color: var(--red);
+}
+
+@media (max-width: 1000px) {
+  .about-more {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Tag above text: there's no room for two columns */
+  .now-list li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .now-tag {
+    line-height: 1.5;
+  }
+}
+
+/* Short laptop screens (wide but not tall): make the system info panel
+   more compact, so the whole of About fits without scrolling */
+@media (min-width: 1001px) and (max-height: 900px) {
+  .win {
+    padding-block: 1.25rem;
+  }
+
+  .win-title {
+    margin-bottom: 0.75rem;
+  }
+
+  .fetch {
+    margin-bottom: 1.25rem;
+    padding-block: 1rem;
+  }
+
+  /* The name on one line instead of two */
+  .fetch-name {
+    font-size: clamp(2.25rem, 3.6vw, 3rem);
+  }
+
+  .fetch-name br {
+    display: none;
+  }
+
+  .fetch-host {
+    margin-bottom: 0.3rem;
+  }
+
+  .fetch-colours {
+    margin-top: 0.75rem;
+  }
+
+  .files {
+    margin-top: 0.9rem;
+  }
+
+  .bio {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+}

@@ -6,22 +6,25 @@ const polish = {
   skip: "Przejdź do treści",
   tagline: "Rok przygotowawczy @ University of Sheffield International College",
 
-  bio1: `Nazywam się Kajetan Janiak. Jestem na roku przygotowawczym (Foundation
-    Year) w University of Sheffield International College, a potem zaczynam
-    studia z elektrotechniki i elektroniki.`,
-  bio2: `Komputerami zainteresowałem się podczas lockdownu w czasie pandemii
-    i od tamtej pory ciekawi mnie zarówno sprzęt, jak i oprogramowanie. W ramach
-    IB stworzyłem własną grę, a w pracy Extended Essay badałem sztuczną
-    inteligencję i zaprogramowałem model, który rozpoznaje ręcznie pisane cyfry.
-    Teraz buduję od zera samochód RC w pracowni iForge w budynku Diamond.`,
-  bio3: `Programuję w Pythonie od około trzech lat i uczę się swobodnie
-    korzystać ze sprzętu w iForge, żeby projektować i budować własne projekty.
-    Poza inżynierią od prawie czterech lat gram w siatkówkę i to moja wielka
-    pasja.`,
+  bio: `Komputerami zainteresowałem się w czasie lockdownu i od tamtej pory ciekawi mnie zarówno sprzęt, jak i oprogramowanie. W ramach
+    IB stworzyłem własną grę, a w pracy Extended Essay zaprogramowałem model
+    sztucznej inteligencji, który rozpoznaje ręcznie pisane cyfry. Teraz uczę
+    się korzystać z pracowni iForge w budynku Diamond, żeby projektować
+    i budować własne projekty, zaczynając od samochodu RC.`,
+
+  nowDate: "aktualizacja: grudzień 2026",
+  nowStudyTag: "studiuję",
+  nowStudy: "Rok przygotowawczy w USIC, pierwszy semestr",
+  nowCodeTag: "uczę się",
+  nowCode: "JavaScriptu, budując tę stronę",
+  nowBuildTag: "planuję",
+  nowBuild: "Samochód RC na ESP32-C3, sterowany z telefonu",
+  nowTrainTag: "trenuję",
+  nowTrain: "Siatkówka i projekt V6 na ściance",
 
   specCourse: "Kierunek",
   specCourseVal: "Elektrotechnika i elektronika, Sheffield, od 2027",
-  specNow: "Teraz",
+  specNow: "Studiuję",
   specNowVal: "Rok przygotowawczy, USIC",
   specLang: "Języki",
   specLangVal: "Python (3 lata), JavaScript (uczę się)",
