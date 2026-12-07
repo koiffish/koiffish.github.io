@@ -21,6 +21,7 @@
    17. PL/EN switch and the glitch
    18. System info panel (top of About)
    19. Pop-up windows (Education and Certificates)
+   20. Accessibility statement page
    ========================================================================== */
 
 
@@ -243,6 +244,17 @@ a:hover {
 
 .dock p {
   margin: 0;
+}
+
+/* Link to the accessibility statement. The padding makes it easy to tap. */
+.dock-link {
+  display: inline-block;
+  padding: 0.6rem 0;
+  color: var(--lawenda);
+}
+
+.dock-link:hover {
+  color: var(--mleko);
 }
 
 
@@ -919,8 +931,21 @@ a:hover {
     display: none;
   }
 
-  /* ...and with an app open, only the app shows */
+  /* ...and with an app open, only the app shows. The name and tagline
+     stay for screen readers (hidden like .visually-hidden), so every view
+     still has a main heading */
   [data-view="app"] .side {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-view="app"] .side .logo,
+  [data-view="app"] .side .apps {
     display: none;
   }
 
@@ -1620,7 +1645,8 @@ a:hover {
   cursor: pointer;
 }
 
-.lang-switch span {
+.lang-en,
+.lang-pl {
   padding: 0.2rem 0.55rem;
   color: var(--fiolet);
 }
@@ -2056,4 +2082,52 @@ body:not([data-lang="pl"]) .lang-en,
   .float-win {
     animation: none;
   }
+}
+
+
+/* 20. Accessibility statement page -----------------------------------------
+   accessibility.html: one long page of text in the app window, kept to a
+   comfortable reading width. */
+.statement {
+  padding-bottom: 2.5rem;
+}
+
+.statement > * {
+  max-width: 68ch;
+}
+
+.statement h2 {
+  margin-top: 2rem;
+  font-size: 1.25rem;
+}
+
+.statement ul {
+  margin: 0 0 1em;
+  padding-left: 1.25rem;
+}
+
+.statement li {
+  margin-bottom: 0.6em;
+}
+
+.statement li::marker {
+  color: var(--red);
+}
+
+.statement strong {
+  color: var(--mleko);
+}
+
+/* Back to the home page, at the top */
+.statement-home {
+  display: inline-block;
+  min-height: 2.75rem;
+  margin-bottom: 0.5rem;
+  padding: 0.6rem 0;
+  font: 500 0.9rem var(--ui);
+  text-decoration: none;
+}
+
+.statement-home:hover {
+  text-decoration: underline;
 }

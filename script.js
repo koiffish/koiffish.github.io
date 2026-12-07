@@ -298,9 +298,9 @@ year.textContent = new Date().getFullYear();
 
 // Apps: each link in the sidebar opens one section of the window
 const links = document.querySelectorAll(".apps a");
-// "main > section" means only the sections directly inside main, so the
-// "system info" panel inside About doesn't count as an app
-const sections = document.querySelectorAll("main > section");
+// ".win > section" means only the sections directly inside the app window,
+// so the "system info" panel inside About doesn't count as an app
+const sections = document.querySelectorAll(".win > section");
 
 // Opens an app. An empty hash or "#home" means the phone home screen; on a
 // bigger screen there's no home screen, so About shows instead.
@@ -320,9 +320,9 @@ function showSection(hash, moveFocus = false) {
   }
   // A link to something inside an app opens that app
   if (target) {
-    target = target.closest("main > section");
+    target = target.closest(".win > section");
   }
-  if (!target && !isHome) return; // not an app, e.g. the skip link's #main
+  if (!target && !isHome) return; // not an app, e.g. the skip link's #app
   if (!target) {
     target = document.getElementById("about");
   }
@@ -405,7 +405,7 @@ function leaveThen(next) {
     pendingSwitch.next = next; // still fading: just change where we're going
     return;
   }
-  const current = document.querySelector("main > section.active");
+  const current = document.querySelector(".win > section.active");
   const onHomeScreen = document.body.dataset.view === "home";
   // getAnimations() lists the animations running on an element itself. If
   // the app is still fading in, fading it out from the start would make it
@@ -449,7 +449,7 @@ for (const link of document.querySelectorAll(".apps a, .back")) {
     const hash = link.getAttribute("href");
     // Skip if that app is already open, or a running fade is heading there.
     // ?. gives undefined instead of an error if nothing is found.
-    const openNow = `#${document.querySelector("main > section.active")?.id}`;
+    const openNow = `#${document.querySelector(".win > section.active")?.id}`;
     const heading = pendingSwitch ? location.hash : openNow;
     if (hash === heading && document.body.dataset.view === "app") {
       return;
@@ -999,6 +999,7 @@ window.addEventListener("resize", () => {
 // written once (in index.html).
 const os = document.querySelector(".os");
 const langSwitch = document.getElementById("lang-switch");
+const langHint = document.getElementById("lang-hint");
 const translatable = document.querySelectorAll("[data-i18n]");
 const english = {};
 for (const element of translatable) {
@@ -1014,9 +1015,9 @@ function applyLanguage(lang) {
   }
   document.documentElement.lang = lang === "pl" ? "pl" : "en-GB";
   document.body.dataset.lang = lang;
-  langSwitch.setAttribute("aria-label", lang === "pl"
+  langHint.textContent = lang === "pl"
     ? "English / przełącz na angielski"
-    : "Polski / switch to Polish");
+    : "Polski / switch to Polish";
   localStorage.setItem("lang", lang);
 }
 

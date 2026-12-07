@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accessibility statement | Kajetan Janiak</title>
+    <meta name="description" content="How accessible Kajetan Janiak's portfolio is, what doesn't work well yet, and how to get in touch about it." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="images/cat.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+
+    <!-- Same KOT OS window as the home page, but with no apps: just one
+         long page of text, so it works without JavaScript -->
+    <div class="os">
+      <header class="statusbar">
+        <b>KOT OS</b>
+        <span><span lang="pl">Dostępność</span> / accessibility</span>
+      </header>
+
+      <main id="main" class="win statement">
+        <a class="statement-home" href="./">‹ <span lang="pl">Do pulpitu</span> / Home</a>
+
+        <h1 class="win-title">
+          <span class="pl" lang="pl">Deklaracja dostępności</span>
+          <span class="en">Accessibility statement</span>
+        </h1>
+
+        <p>
+          This statement is for my portfolio at
+          <a href="https://koiffish.github.io/">koiffish.github.io</a>. I built
+          the site myself, and I want it to work for as many people as possible,
+          whatever device or assistive technology they use.
+        </p>
+
+        <h2>What you can do on this site</h2>
+        <ul>
+          <li>
+            Use everything with a keyboard. The first press of Tab shows a
+            “Skip to content” link, and whatever has focus gets a red outline.
+          </li>
+          <li>
+            Use a screen reader. The page has headings and landmarks, every
+            button has a name, and messages such as “Email address copied” are read out.
+            Lines that appear in the Terminal app are read out as they arrive.
+          </li>
+          <li>
+            Zoom in up to 400%, or use a phone as narrow as 320 pixels, without
+            text being cut off or needing to scroll sideways.
+          </li>
+          <li>
+            Turn off animation. If your device is set to reduce motion, the
+            start-up screen doesn't play and the fades and language-switch
+            effect are switched off. Otherwise, you can skip the start-up screen
+            with Esc, Enter or a double-click.
+          </li>
+          <li>
+            Move the Education and Certificates windows with the arrow keys
+            (when their title has focus) instead of dragging them, and close
+            them with Esc. On phones they fill the screen instead.
+          </li>
+          <li>
+            Read the main text in English or Polish, using the EN/PL switch at
+            the top. Polish words are marked as Polish, so screen readers
+            pronounce them properly.
+          </li>
+          <li>
+            Read the text easily: colours meet the WCAG AA contrast ratio, and
+            body text uses Atkinson Hyperlegible, a typeface designed to be easy
+            to read for people with low vision.
+          </li>
+        </ul>
+
+        <h2>What doesn't work well yet</h2>
+        <ul>
+          <li>
+            The Extended Essay PDF isn't a tagged PDF, so a screen reader may
+            not find its headings or may read it in the wrong order. Its
+            appendix isn't included either. If you need it in another format,
+            email me and I'll send one.
+          </li>
+          <li>
+            Project details, the Terminal app and this statement are only in
+            English for now.
+          </li>
+          <li>
+            I haven't yet tested the site with a screen reader myself.
+            [PLACEHOLDER: which screen reader and device, once tested]
+          </li>
+        </ul>
+
+        <h2>Tell me about a problem</h2>
+        <p>
+          If something on this site is hard to use, or you need any of it in a
+          different format, please email me at
+          <a href="mailto:kjaniak1@sheffield.ac.uk">kjaniak1@sheffield.ac.uk</a>.
+          I'll aim to reply within [PLACEHOLDER: number of days].
+        </p>
+
+        <h2>How well the site meets the standard</h2>
+        <p>
+          I'm aiming for the
+          <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2</a>
+          at level AA. I believe the site <strong>partially meets</strong> them,
+          because of the problems listed above.
+        </p>
+        <p>
+          This is a personal site, so the UK's accessibility regulations for
+          public sector websites don't apply to it. I've written this statement
+          in the same format anyway.
+        </p>
+
+        <h2>How I tested it</h2>
+        <p>
+          On 7 December 2026, I checked every app on the site, the pop-up
+          windows, the project details and the 404 page with
+          <a href="https://developer.chrome.com/docs/lighthouse/">Google Lighthouse</a>
+          and the <a href="https://github.com/dequelabs/axe-core">axe</a>
+          accessibility checker, at desktop and phone sizes, in English and
+          Polish. Automated checks only find some problems, so I also checked
+          the layout at 320 pixels wide and at 400% zoom.
+        </p>
+
+        <h2>About this statement</h2>
+        <p>
+          I wrote this statement on 7 December 2026, and last reviewed it on
+          7 December 2026. I'll update it whenever I add a new part to the site.
+        </p>
+      </main>
+
+      <footer class="dock">
+        <p>&copy; 2026 Kajetan Janiak</p>
+        <a class="dock-link" href="./"><span lang="pl">Do pulpitu</span> / Home</a>
+      </footer>
+    </div>
+  </body>
+</html>
