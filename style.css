@@ -19,6 +19,7 @@
    15. 404 page
    16. Terminal app
    17. PL/EN switch and the glitch
+   18. System info panel (top of About)
    ========================================================================== */
 
 
@@ -1714,5 +1715,123 @@ body:not([data-lang="pl"]) .lang-en,
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+
+/* 18. System info panel (top of About) --------------------------------------
+   The cat in text characters on the left, your name and specs on the right.
+   On phones the cat sits on top. */
+.fetch {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  margin: 0 0 2rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background-color: #0c0716e6;
+  border: 1px solid var(--royal);
+  border-radius: 14px;
+}
+
+.fetch-cat {
+  margin: 0;
+  font: 500 clamp(0.6rem, 1.2vw, 0.9rem)/1.15 var(--mono);
+  color: var(--lawenda);
+}
+
+.fetch-cat .tag {
+  color: var(--red);
+}
+
+.fetch-host {
+  margin: 0 0 0.6rem;
+  font: 500 0.875rem var(--mono);
+  color: var(--fiolet);
+}
+
+/* The boldest type on the site: the one thing to remember */
+.fetch-name {
+  margin: 0 0 0.35em;
+  font: 700 clamp(2.75rem, 7vw, 5.5rem)/0.92 var(--ui);
+  color: var(--mleko);
+  letter-spacing: -0.01em;
+}
+
+.fetch-specs {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  font: 0.9rem/1.5 var(--mono);
+}
+
+/* Label and value side by side; the labels share one column width */
+.fetch-specs div {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.fetch-specs dt {
+  color: var(--red);
+}
+
+.fetch-specs dd {
+  margin: 0;
+  color: var(--mleko);
+}
+
+.fetch-colours {
+  display: flex;
+  margin-top: 1rem;
+}
+
+.fetch-colours i {
+  width: 1.75rem;
+  height: 0.875rem;
+}
+
+.fetch-colours i:nth-child(1) { background-color: var(--noc); }
+.fetch-colours i:nth-child(2) { background-color: var(--panel); }
+.fetch-colours i:nth-child(3) { background-color: var(--royal); }
+.fetch-colours i:nth-child(4) { background-color: var(--ametyst); }
+.fetch-colours i:nth-child(5) { background-color: var(--fiolet); }
+.fetch-colours i:nth-child(6) { background-color: var(--lawenda); }
+.fetch-colours i:nth-child(7) { background-color: var(--mleko); }
+.fetch-colours i:nth-child(8) { background-color: var(--red); }
+
+/* Opening About prints the specs one line at a time, like a terminal.
+   --i (in the HTML) is each line's place in the list. */
+#about.active .fetch-specs div {
+  animation: spec-print 1ms steps(1, end) backwards;
+  animation-delay: calc(250ms + var(--i) * 110ms);
+}
+
+@keyframes spec-print {
+  from {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 600px) {
+  .fetch {
+    grid-template-columns: 1fr;
+  }
+
+  .fetch-specs {
+    font-size: 0.8rem;
+  }
+
+  /* Label above value: there's no room for two columns */
+  .fetch-specs div {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-bottom: 0.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #about.active .fetch-specs div {
+    animation: none;
   }
 }
