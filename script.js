@@ -343,7 +343,7 @@ function showSection(hash, moveFocus = false) {
   // getElementById takes the name without the "#"; slice(1) cuts it off,
   // like hash[1:] in Python
   let target = isHome ? null : document.getElementById(hash.slice(1));
-  // #education and #certificates are pop-up windows: open About under them
+  // #education (and #certificates, hidden for now) are pop-up windows: open About under them
   let popUp = null;
   if (target && target.classList.contains("float-win")) {
     popUp = target;
@@ -833,8 +833,9 @@ const commands = {
   },
   contact() {
     // Reads the address from the Contact app, so it's only written once
-    print(`Email   ${emailLink.textContent.trim()}`);
-    print("GitHub  github.com/koiffish");
+    print(`Email      ${emailLink.textContent.trim()}`);
+    print("GitHub     github.com/koiffish");
+    print("Instagram  @koi_ffish");
     print("Type open contact to copy the email address.", "dim");
   },
   whoami() {
