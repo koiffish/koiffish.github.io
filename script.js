@@ -312,7 +312,13 @@ function showSection(hash, moveFocus = false) {
   // getElementById takes the name without the "#"; slice(1) cuts it off,
   // like hash[1:] in Python
   let target = isHome ? null : document.getElementById(hash.slice(1));
-  // A link to something inside an app (like #education) opens that app
+  // #education and #certificates are pop-up windows: open About under them
+  let popUp = null;
+  if (target && target.classList.contains("float-win")) {
+    popUp = target;
+    target = document.getElementById("about");
+  }
+  // A link to something inside an app opens that app
   if (target) {
     target = target.closest("main > section");
   }
@@ -342,6 +348,9 @@ function showSection(hash, moveFocus = false) {
     const focusHere = target.querySelector("#term-in") || target.querySelector(".win-title");
     focusHere.focus();
     window.scrollTo(0, 0);
+  }
+  if (popUp) {
+    openWindow(popUp);
   }
 }
 
@@ -871,6 +880,118 @@ document.querySelector(".term").addEventListener("click", () => {
 });
 
 print("KOT OS terminal. Type help and press Enter.", "dim");
+
+// Pop-up windows ---------------------------------------------------------------
+// Education and Certificates open as small windows that you drag around by
+// their title bar. They aren't "modal" (the rest of the page still works),
+// so both can be open at once, and the one you touched last sits on top.
+const floatWindows = document.querySelectorAll(".float-win");
+let topLayer = 50; // z-index of the front window; goes up each time one is raised
+let openCount = 0; // how many are open, so a new one opens slightly offset
+
+function bringToFront(win) {
+  topLayer += 1;
+  win.style.zIndex = topLayer;
+}
+
+// Puts a window at x, y (pixels from the top-left of the screen), but stops
+// it at the edges so it can't get lost off screen. Math.min and Math.max
+// clamp the value, like min(max(x, low), high) in Python.
+function placeWindow(win, x, y) {
+  const maxX = window.innerWidth - win.offsetWidth;
+  const maxY = window.innerHeight - 48; // keep the title bar on screen
+  win.style.left = `${Math.min(Math.max(x, 0), Math.max(maxX, 0))}px`;
+  win.style.top = `${Math.min(Math.max(y, 0), maxY)}px`;
+}
+
+function openWindow(win) {
+  const opener = document.querySelector(`[data-opens="${win.id}"]`);
+  if (win.hidden) {
+    win.hidden = false;
+    // It opens in the bottom-right corner of the app window. Each new one
+    // sits a little further up and to the left, like a real desktop.
+    const desk = document.querySelector(".win").getBoundingClientRect();
+    const step = openCount * 32;
+    placeWindow(win, desk.right - win.offsetWidth - 24 - step, desk.bottom - win.offsetHeight - 24 - step);
+    openCount += 1;
+  }
+  opener?.setAttribute("aria-expanded", "true");
+  bringToFront(win);
+  win.focus(); // keyboard users land inside it; Tab reaches the title and ✕
+}
+
+function closeWindow(win) {
+  win.hidden = true;
+  openCount = Math.max(openCount - 1, 0);
+  const opener = document.querySelector(`[data-opens="${win.id}"]`);
+  if (opener) {
+    opener.setAttribute("aria-expanded", "false");
+    opener.focus(); // back to the button that opened it
+  }
+}
+
+for (const button of document.querySelectorAll("[data-opens]")) {
+  button.addEventListener("click", () => {
+    const win = document.getElementById(button.dataset.opens);
+    if (win.hidden) {
+      openWindow(win);
+    } else {
+      closeWindow(win); // pressing the file again closes it
+    }
+  });
+}
+
+for (const win of floatWindows) {
+  const bar = win.querySelector(".float-bar");
+  const title = win.querySelector(".float-title");
+  win.querySelector(".float-close").addEventListener("click", () => closeWindow(win));
+  win.addEventListener("pointerdown", () => bringToFront(win));
+
+  // Dragging. setPointerCapture keeps sending us the pointer's moves even
+  // if it slips off the title bar, so a fast drag doesn't drop the window.
+  let grab = null; // where on the window you grabbed it, while dragging
+  bar.addEventListener("pointerdown", (event) => {
+    if (event.target.closest(".float-close")) return; // a click on ✕, not a drag
+    const box = win.getBoundingClientRect();
+    grab = { x: event.clientX - box.left, y: event.clientY - box.top };
+    bar.setPointerCapture(event.pointerId);
+    win.classList.add("dragging");
+  });
+  bar.addEventListener("pointermove", (event) => {
+    if (!grab) return;
+    placeWindow(win, event.clientX - grab.x, event.clientY - grab.y);
+  });
+  const stopDrag = () => {
+    grab = null;
+    win.classList.remove("dragging");
+  };
+  bar.addEventListener("pointerup", stopDrag);
+  bar.addEventListener("pointercancel", stopDrag);
+
+  // Keyboard: when the title has focus, the arrow keys move the window.
+  // Esc closes it from anywhere inside.
+  title.addEventListener("keydown", (event) => {
+    const moves = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] };
+    const move = moves[event.key];
+    if (!move) return;
+    event.preventDefault(); // stop the page scrolling
+    const box = win.getBoundingClientRect();
+    placeWindow(win, box.left + move[0], box.top + move[1]); // [dx, dy]
+  });
+  win.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeWindow(win);
+  });
+}
+
+// If the browser window shrinks, pull any open windows back on screen
+window.addEventListener("resize", () => {
+  for (const win of floatWindows) {
+    if (!win.hidden) {
+      const box = win.getBoundingClientRect();
+      placeWindow(win, box.left, box.top);
+    }
+  }
+});
 
 // PL/EN switch ---------------------------------------------------------------
 // Every element with data-i18n="key" has a Polish version in pl.js. The
