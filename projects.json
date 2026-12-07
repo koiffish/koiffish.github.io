@@ -84,13 +84,27 @@
     "summary": "A simple platformer and hack-and-slash game I made for my IB Computer Science internal assessment, built in Unreal Engine 5 using Blueprint visual scripting.",
     "stages": [
       {
-        "title": "[PLACEHOLDER] stage",
-        "date": "[PLACEHOLDER] date",
+        "title": "Plan: wrote up the plan for the game",
+        "done": true
+      },
+      {
+        "title": "Code: built it in Unreal Engine 5 with Blueprint visual scripting",
+        "done": true
+      },
+      {
+        "title": "Demo: recorded a short demo of the working game",
+        "done": true
+      },
+      {
+        "title": "Write-up: explained how the code works",
         "done": true
       }
     ],
     "learned": [
-      "[PLACEHOLDER] what I learned"
+      "Planning a project properly before building it",
+      "Building game logic with Blueprint visual scripting in Unreal Engine 5",
+      "Showing a working product in a short demo",
+      "Explaining my own code clearly in writing"
     ]
   },
   {
@@ -99,13 +113,44 @@
     "summary": "For my IB Extended Essay, I trained a neural network in PyTorch on the MNIST dataset of hand-drawn digits, and investigated how the dropout rate affects the model's accuracy and loss.",
     "stages": [
       {
-        "title": "[PLACEHOLDER] stage",
-        "date": "[PLACEHOLDER] date",
+        "title": "Research: read up on how AI, neural networks and generative AI work",
+        "done": true
+      },
+      {
+        "title": "Wrote the first part of the essay",
+        "done": true
+      },
+      {
+        "title": "Built the handwritten digit recogniser in PyTorch",
+        "done": true
+      },
+      {
+        "title": "Collected the results and graphed them",
+        "done": true
+      },
+      {
+        "title": "Wrote the rest of the report",
+        "done": true
+      },
+      {
+        "title": "Submitted a full first draft",
+        "done": true
+      },
+      {
+        "title": "Revised the flow, structure and grammar, and rewrote some sections",
+        "done": true
+      },
+      {
+        "title": "Submitted the final essay",
         "done": true
       }
     ],
     "learned": [
-      "[PLACEHOLDER] what I learned"
+      "Researching a topic in depth and judging which sources are reliable",
+      "How AI works in general, including neural networks, LLMs and generative AI",
+      "Building and training a neural network in PyTorch",
+      "Running an experiment, collecting the data and presenting it in graphs",
+      "Writing a long academic report and improving it through redrafting"
     ]
   }
 ]
