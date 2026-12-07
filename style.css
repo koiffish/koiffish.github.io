@@ -1017,12 +1017,12 @@ a:hover {
   animation: blink 180ms ease-in-out;
 }
 
-/* Eyes that follow the pointer. script.js sets --ex and --ey on the SVG;
-   each eye moves by that much. The blink squashes the group around them,
-   so the two never fight over the same transform. */
+/* Glances. script.js sets --ex and --ey on the SVG now and then; each eye
+   slides by that much. The blink squashes the group around them, so the
+   two never fight over the same transform. */
 .eyes circle {
   transform: translate(var(--ex, 0), var(--ey, 0));
-  transition: transform 120ms ease-out;
+  transition: transform 220ms ease-in-out;
 }
 
 @keyframes blink {

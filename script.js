@@ -87,12 +87,15 @@ if (!reduceMotion) {
 }
 restartSleepTimer();
 
-// Eyes that follow you: the pupils slide a little towards the pointer.
-// Math.atan2(dy, dx) gives the angle to the pointer, the same as Python's
-// math.atan2. The CSS reads --ex and --ey and moves each eye by that much.
-const EYE_REACH = 3.5; // how far the eyes can move, in the SVG's own units
-let lookFrame = null;  // stops us measuring more than once per frame
-let glancing = false;  // true while the cat is looking at an app it opened
+// Glances: every so often the cat looks over at where your pointer was,
+// holds it for a moment, then looks ahead again. Math.atan2(dy, dx) gives
+// the angle to that spot, the same as Python's math.atan2. The CSS reads
+// --ex and --ey and slides each eye by that much.
+const EYE_REACH = 3.5;  // how far the eyes can move, in the SVG's own units
+const GLANCE_HOLD = 900; // ms the cat keeps looking before it looks ahead
+let glancing = false;   // true while the cat is looking at something
+let lastPointer = null; // where the pointer was last seen, if anywhere
+let glanceTimer;
 
 function lookAt(x, y) {
   const box = catSvg.getBoundingClientRect();
@@ -100,22 +103,51 @@ function lookAt(x, y) {
   const dx = x - (box.left + box.width / 2);
   const dy = y - (box.top + box.height / 2);
   const angle = Math.atan2(dy, dx);
-  // Close to the cat the eyes move less, so they don't flick about
+  // Close to the cat the eyes move less, so they don't cross
   const reach = Math.min(Math.hypot(dx, dy) / 150, 1) * EYE_REACH;
   catSvg.style.setProperty("--ex", `${Math.cos(angle) * reach}px`);
   catSvg.style.setProperty("--ey", `${Math.sin(angle) * reach}px`);
 }
 
+function lookAhead() {
+  catSvg.style.setProperty("--ex", "0px");
+  catSvg.style.setProperty("--ey", "0px");
+  glancing = false;
+}
+
+// Looks at a spot for a moment, then back ahead
+function glance(x, y) {
+  clearTimeout(glanceTimer);
+  glancing = true;
+  lookAt(x, y);
+  glanceTimer = setTimeout(lookAhead, GLANCE_HOLD);
+}
+
+// Only remembers the position; nothing moves until the next glance
+window.addEventListener("pointermove", (event) => {
+  lastPointer = { x: event.clientX, y: event.clientY };
+}, { passive: true });
+
+// Books the next glance after a random wait, like the blinks above
+function scheduleGlance() {
+  const wait = 5000 + Math.random() * 6000; // somewhere from 5 to 11 s
+  setTimeout(() => {
+    if (catSvg.dataset.mood === "idle" && !glancing) {
+      if (lastPointer) {
+        glance(lastPointer.x, lastPointer.y);
+      } else {
+        // No pointer yet (phones): a look to one side, picked at random
+        const box = catSvg.getBoundingClientRect();
+        const side = Math.random() < 0.5 ? -200 : 200;
+        glance(box.left + side, box.top + 40);
+      }
+    }
+    scheduleGlance();
+  }, wait);
+}
+
 if (!reduceMotion) {
-  window.addEventListener("pointermove", (event) => {
-    if (glancing || lookFrame) return;
-    // requestAnimationFrame waits for the next screen refresh, so a fast
-    // mouse (hundreds of events a second) only moves the eyes 60 times a second
-    lookFrame = requestAnimationFrame(() => {
-      lookAt(event.clientX, event.clientY);
-      lookFrame = null;
-    });
-  }, { passive: true });
+  scheduleGlance();
 }
 
 // When you open an app, the cat glances at it and says something about it.
@@ -135,12 +167,10 @@ function reactToApp(id) {
   catSay.textContent = appLines[id] || "";
   if (!reduceMotion) {
     const win = document.getElementById(id).getBoundingClientRect();
-    lookAt(win.left + win.width / 2, win.top + 120);
-    glancing = true;
+    glance(win.left + win.width / 2, win.top + 120);
   }
   reactTimer = setTimeout(() => {
     catSay.textContent = "";
-    glancing = false;
   }, 1500);
 }
 
