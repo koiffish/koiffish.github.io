@@ -530,7 +530,7 @@ a:hover {
    Styled like the mood board's "project scan": a royal purple title band
    over a dark panel. */
 #project-dialog {
-  width: min(40rem, 92vw);
+  width: min(46rem, 92vw);
   max-height: 85dvh;
   padding: 0; /* the padding is on #dialog-content instead */
   background-color: var(--panel);
@@ -1171,24 +1171,27 @@ a:hover {
   }
 }
 
-/* Opening the Projects app starts the rows up one after another, each
-   one drawn top to bottom in a few chunky steps like an old screen.
-   --i is the row's place in the list (set by script.js). */
-#projects.active .card-grid article {
-  /* "backwards" holds the first frame during the delay, but drops the clip
-     once the card has drawn. Keeping it ("both") cut off the bottom border
-     on some screens, where the card's edge lands between two pixels. */
-  animation: card-boot 320ms steps(5, end) backwards;
-  animation-delay: calc(120ms + var(--i, 0) * 90ms);
+/* Leaving an app: it fades out and drifts up slightly before the next
+   one fades in. script.js adds .leaving, waits for it to end, then
+   switches. */
+.win > section.leaving {
+  animation: fade-out 160ms ease-in forwards;
 }
 
-@keyframes card-boot {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
+@keyframes fade-out {
   to {
-    clip-path: inset(0 0 0 0);
+    opacity: 0;
+    transform: translateY(-6px);
   }
+}
+
+/* Opening the Projects app brings the rows in one after another, with the
+   same fade and rise as everything else on the site.
+   --i is the row's place in the list (set by script.js).
+   "backwards" keeps each row hidden until its turn. */
+#projects.active .card-grid article {
+  animation: fade-in 350ms ease-out backwards;
+  animation-delay: calc(80ms + var(--i, 0) * 70ms);
 }
 
 /* A small press when a card is clicked or tapped */
@@ -1202,8 +1205,8 @@ a:hover {
   transform: scale(0.985);
 }
 
-/* Status light on "in progress" chips: switches on once its card has
-   drawn, then glows slowly, like a board that's powered and working */
+/* Status light on "in progress" chips: switches on once its row has
+   arrived, then glows slowly, like a board that's powered and working */
 .led {
   display: inline-block;
   width: 0.5em;
@@ -1217,8 +1220,8 @@ a:hover {
 
 #projects.active .led {
   animation:
-    led-on 1ms calc(440ms + var(--i, 0) * 90ms) both,
-    led-glow 2.4s ease-in-out calc(440ms + var(--i, 0) * 90ms) infinite;
+    led-on 1ms calc(350ms + var(--i, 0) * 70ms) both,
+    led-glow 2.4s ease-in-out calc(350ms + var(--i, 0) * 70ms) infinite;
 }
 
 /* The light inherits --i from its card */
@@ -1234,13 +1237,14 @@ a:hover {
   }
 }
 
-/* Closing: the window shrinks back into the card it came from */
+/* Closing: the window shrinks back into the row it came from, at the
+   same speed it opened */
 #project-dialog.closing {
-  animation: window-close 180ms ease-in forwards;
+  animation: window-close 240ms cubic-bezier(0.5, 0, 0.75, 0.3) forwards;
 }
 
 #project-dialog.closing::backdrop {
-  animation: backdrop-fade 180ms ease-in reverse forwards;
+  animation: backdrop-fade 240ms ease-in reverse forwards;
 }
 
 @keyframes window-close {
@@ -1258,6 +1262,7 @@ a:hover {
   }
 
   #projects.active .card-grid article,
+  .win > section.leaving,
   #projects.active .led,
   .led,
   #project-dialog.closing,
