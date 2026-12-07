@@ -471,6 +471,18 @@ a:hover {
   background-color: var(--royal);
 }
 
+/* Not clickable yet (CV still to come): dashed and quiet */
+.row-action.is-soon {
+  border-style: dashed;
+  color: var(--lawenda);
+  cursor: default;
+}
+
+.row-action.is-soon:hover {
+  border-color: var(--ametyst);
+  background-color: transparent;
+}
+
 /* After a successful copy the button turns red for a moment */
 .row-action.done {
   border-color: var(--red);
