@@ -573,6 +573,13 @@ function openProject(project, card) {
   const summary = document.createElement("p");
   summary.textContent = project.summary;
   about.append(summary);
+  // An optional result, such as the grade the work received
+  if (project.grade) {
+    const grade = document.createElement("p");
+    grade.classList.add("scan-grade");
+    grade.textContent = project.grade;
+    about.append(grade);
+  }
   // Software projects call this list "Tools and setup" instead of "Parts"
   const [partsPl, partsEn] = project.partsHeading ?? ["Części", "Parts"];
   addList(about, partsPl, partsEn, project.parts);

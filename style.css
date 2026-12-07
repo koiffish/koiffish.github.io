@@ -656,6 +656,16 @@ a:hover {
   text-decoration: none;
 }
 
+/* The grade sits under the summary like a small status readout */
+.scan-grade {
+  display: inline-block;
+  padding: 0.15rem 0.65rem;
+  border: 1px solid var(--lawenda);
+  border-radius: 999px;
+  font: 500 0.85rem var(--mono);
+  color: var(--mleko);
+}
+
 .scan-note {
   margin: 0.5rem 0 0;
   font-size: 0.85rem;
