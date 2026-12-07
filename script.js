@@ -282,6 +282,34 @@ function moveHighlight() {
 new ResizeObserver(moveHighlight).observe(appList);
 document.fonts.ready.then(moveHighlight);
 
+// Exit animation: fades the open app out, then runs whatever comes next.
+// "next" is a function passed in as a value, just like passing a function
+// to sorted(key=...) in Python. If you click again mid-fade, the first
+// switch is skipped and only the newest one happens.
+let pendingSwitch = null;
+
+function leaveThen(next) {
+  const current = document.querySelector("main > section.active");
+  const onHomeScreen = document.body.dataset.view === "home";
+  if (pendingSwitch) {
+    pendingSwitch.section.classList.remove("leaving");
+    pendingSwitch = null;
+  }
+  if (reduceMotion || onHomeScreen || !current) {
+    next();
+    return;
+  }
+  pendingSwitch = { section: current };
+  const thisSwitch = pendingSwitch;
+  current.classList.add("leaving");
+  current.addEventListener("animationend", () => {
+    if (pendingSwitch !== thisSwitch) return; // a newer click took over
+    current.classList.remove("leaving");
+    pendingSwitch = null;
+    next();
+  }, { once: true });
+}
+
 // App and Back links: update the URL, then show that app (or home)
 for (const link of document.querySelectorAll(".apps a, .back")) {
   link.addEventListener("click", (event) => {
@@ -289,12 +317,18 @@ for (const link of document.querySelectorAll(".apps a, .back")) {
     const hash = link.getAttribute("href");
     // Remember which app was open, before showSection changes it
     const cameFrom = document.querySelector('.apps a[aria-current="page"]');
-    history.pushState(null, "", hash);
-    showSection(hash, true);
-    if (hash === "#home" && cameFrom) {
-      // Back on the home screen, put focus on the tile you came from
-      cameFrom.focus();
+    if (hash === `#${document.querySelector("main > section.active")?.id}` &&
+        document.body.dataset.view === "app") {
+      return; // that app is already open
     }
+    history.pushState(null, "", hash);
+    leaveThen(() => {
+      showSection(hash, true);
+      if (hash === "#home" && cameFrom) {
+        // Back on the home screen, put focus on the tile you came from
+        cameFrom.focus();
+      }
+    });
   });
 }
 
