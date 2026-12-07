@@ -588,8 +588,12 @@ function openProject(project, card) {
       name.textContent = stage.title;
       const date = document.createElement("span");
       date.classList.add("date");
-      date.textContent = stage.date;
-      li.append(name, date);
+      li.append(name);
+      // The date is optional: only shown when the project has one
+      if (stage.date) {
+        date.textContent = stage.date;
+        li.append(date);
+      }
       ol.append(li);
     }
     stages.append(ol);
