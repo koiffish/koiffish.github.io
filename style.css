@@ -627,7 +627,7 @@ a:hover {
    Styled like the mood board's "project scan": a royal purple title band
    over a dark panel. */
 #project-dialog {
-  width: min(46rem, 92vw);
+  width: min(56rem, 92vw);
   max-height: 85dvh;
   padding: 0; /* the padding is on #dialog-content instead */
   background-color: var(--panel);
@@ -644,12 +644,44 @@ a:hover {
   padding: 0 1.5rem 1.5rem;
 }
 
-/* The title becomes the purple band across the top */
-#dialog-content > h2:first-child {
+/* The purple header band: "Project scan", the title and the status chip */
+.scan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
   margin: 0 -1.5rem 1.25rem;
-  padding: 1rem 3.5rem 1rem 1.5rem;
+  padding: 1rem 4rem 1rem 1.5rem; /* room on the right for the close button */
   background-color: var(--royal);
+}
+
+.scan-head h2 {
+  margin: 0;
   font-size: 1.4rem;
+}
+
+.scan-kicker {
+  margin: 0 0 0.15rem;
+  font-size: 0.8rem;
+  color: var(--lawenda); /* fiolet is too faint on royal purple */
+}
+
+/* On purple, the chips need the lightest colours to stay readable */
+.scan-head .chip {
+  border-color: var(--mleko);
+  color: var(--mleko);
+}
+
+/* Three readouts side by side; each at least 13rem, so they stack on phones */
+.scan-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1.5rem;
+}
+
+.scan-body p {
+  margin: 0 0 0.75rem;
 }
 
 #dialog-close {
@@ -671,12 +703,63 @@ a:hover {
   background-color: #ffffff1a;
 }
 
-/* Parts and Goals headings */
+/* Readout headings: Polish / English, like the rest of KOT OS */
 #project-dialog h3 {
-  margin: 1.25rem 0 0.35rem;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--mleko);
+}
+
+#project-dialog h3 + ul,
+#project-dialog p + h3 {
+  margin-top: 0.25rem;
+}
+
+#project-dialog p + h3 {
+  margin-top: 1.25rem;
+}
+
+/* Build stages: a numbered journal. Filled circle = done, dashed = planned */
+.stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: stage;
+}
+
+.stages li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  column-gap: 0.6rem;
+  padding: 0.3rem 0;
+  font-size: 0.95rem;
+  counter-increment: stage;
+}
+
+.stages li::before {
+  content: counter(stage);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--lawenda);
+  border-radius: 50%;
+  font: 600 0.8rem var(--ui);
+  color: var(--mleko);
+}
+
+.stages li.done::before {
+  background-color: var(--lawenda);
+  color: var(--noc);
+}
+
+.stages li.planned::before {
+  border-style: dashed;
+}
+
+.stages .date {
+  font: 0.8rem var(--mono);
   color: var(--fiolet);
 }
 
