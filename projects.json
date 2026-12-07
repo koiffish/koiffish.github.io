@@ -1,44 +1,111 @@
 [
   {
-  "title": "RC Car Project",
-  "status": "upcoming",
-  "summary": "A phone-controlled RC car I'm planning to build from scratch, to learn about motors, power, microcontrollers and wireless control. Stage 1 is a 2WD car driven from my phone over Wi-Fi or Bluetooth, with obstacle avoidance and a custom KiCad PCB to follow.",
-  "parts": [
-    "ESP32-C3 microcontroller",
-    "2WD robot chassis with two TT motors and speed encoders",
-    "Pololu TB6612FNG dual motor driver",
-    "HC-SR04 ultrasonic distance sensor",
-    "Breadboard, jumper wires and resistors",
-    "4× AA battery pack (motors) and USB power bank (ESP32)"
-  ],
-  "goals": [
-    "H-bridges and PWM motor control",
-    "Voltage dividers and 5 V to 3.3 V logic levels",
-    "Power budgets and separate motor/logic supplies",
-    "Embedded C/C++ on a microcontroller",
-    "Wireless control over Wi-Fi or Bluetooth"
-  ]
-  },
-  
-{
-    "title": "Portfolio Website",
-    "status": "in progress",
-    "summary":
-        "Portfolio website for showcasing my projects, skills and things I've learned. I used HTML, CSS and JavaScript to build the website from scratch, currently it is hosted on GitHub Pages.",
+    "title": "RC Car Project",
+    "status": "upcoming",
+    "summary": "A phone-controlled RC car I'm planning to build from scratch, to learn about motors, power, microcontrollers and wireless control. Stage 1 is a 2WD car driven from my phone over Wi-Fi or Bluetooth, with obstacle avoidance and a custom KiCad PCB to follow.",
+    "parts": [
+      "ESP32-C3 microcontroller",
+      "2WD robot chassis with two TT motors and speed encoders",
+      "Pololu TB6612FNG dual motor driver",
+      "HC-SR04 ultrasonic distance sensor",
+      "Breadboard, jumper wires and resistors",
+      "4× AA battery pack (motors) and USB power bank (ESP32)"
+    ],
     "goals": [
-        "How to program in JavaScript and use HTML and CSS to build the website",
-        "How to host a website on GitHub Pages",
-        "How to use Git and GitHub for version control"
+      "H-bridges and PWM motor control",
+      "Voltage dividers and 5 V to 3.3 V logic levels",
+      "Power budgets and separate motor/logic supplies",
+      "Embedded C/C++ on a microcontroller",
+      "Wireless control over Wi-Fi or Bluetooth"
+    ],
+    "stages": [
+      {
+        "title": "Stage 1: a 2WD car driven from my phone over Wi-Fi or Bluetooth",
+        "date": "[PLACEHOLDER] date",
+        "done": false
+      },
+      {
+        "title": "Obstacle avoidance with the ultrasonic sensor",
+        "date": "[PLACEHOLDER] date",
+        "done": false
+      },
+      {
+        "title": "A custom PCB designed in KiCad",
+        "date": "[PLACEHOLDER] date",
+        "done": false
+      }
     ]
   },
   {
-  "title": "Platformer Game in Unreal Engine 5",
-  "status": "completed",
-  "summary": "A simple platformer and hack-and-slash game I made for my IB Computer Science internal assessment, built in Unreal Engine 5 using Blueprint visual scripting."
-},
-{
-  "title": "Handwritten Digit Recogniser",
-  "status": "completed",
-  "summary": "For my IB Extended Essay, I trained a neural network in PyTorch on the MNIST dataset of hand-drawn digits, and investigated how the dropout rate affects the model's accuracy and loss."
-}
+    "title": "Portfolio Website",
+    "status": "in progress",
+    "summary": "Portfolio website for showcasing my projects, skills and things I've learned. I used HTML, CSS and JavaScript to build the website from scratch, currently it is hosted on GitHub Pages.",
+    "goals": [
+      "How to program in JavaScript and use HTML and CSS to build the website",
+      "How to host a website on GitHub Pages",
+      "How to use Git and GitHub for version control"
+    ],
+    "stages": [
+      {
+        "title": "HTML structure: sections, semantic tags",
+        "date": "1–2 Dec 2026",
+        "done": true
+      },
+      {
+        "title": "CSS: colour palette, fonts and the status bar",
+        "date": "2 Dec 2026",
+        "done": true
+      },
+      {
+        "title": "First JavaScript: live clock, tab switching, projects loaded from JSON",
+        "date": "2–3 Dec 2026",
+        "done": true
+      },
+      {
+        "title": "Polish: phone layout, accessibility and code comments",
+        "date": "3–5 Dec 2026",
+        "done": true
+      },
+      {
+        "title": "KOT OS redesign: start-up screen, OS window, cat moods, Terminal, PL/EN switch",
+        "date": "6–7 Dec 2026",
+        "done": true
+      },
+      {
+        "title": "Real content and a final accessibility and speed check",
+        "date": "[PLACEHOLDER] date",
+        "done": false
+      }
+    ]
+  },
+  {
+    "title": "Platformer Game in Unreal Engine 5",
+    "status": "completed",
+    "summary": "A simple platformer and hack-and-slash game I made for my IB Computer Science internal assessment, built in Unreal Engine 5 using Blueprint visual scripting.",
+    "stages": [
+      {
+        "title": "[PLACEHOLDER] stage",
+        "date": "[PLACEHOLDER] date",
+        "done": true
+      }
+    ],
+    "learned": [
+      "[PLACEHOLDER] what I learned"
+    ]
+  },
+  {
+    "title": "Handwritten Digit Recogniser",
+    "status": "completed",
+    "summary": "For my IB Extended Essay, I trained a neural network in PyTorch on the MNIST dataset of hand-drawn digits, and investigated how the dropout rate affects the model's accuracy and loss.",
+    "stages": [
+      {
+        "title": "[PLACEHOLDER] stage",
+        "date": "[PLACEHOLDER] date",
+        "done": true
+      }
+    ],
+    "learned": [
+      "[PLACEHOLDER] what I learned"
+    ]
+  }
 ]

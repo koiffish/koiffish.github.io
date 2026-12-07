@@ -461,13 +461,24 @@ for (const link of document.querySelectorAll(".apps a, .back")) {
   });
 }
 
-// Adds a list of items to the parent element, with a heading
-function addList(parent, label, items) {
+// One readout in the project scan, with a Polish / English heading
+function scanBlock(polishName, englishName) {
+  const block = document.createElement("section");
+  const heading = document.createElement("h3");
+  heading.innerHTML = `<span lang="pl">${polishName}</span> / ${englishName}`;
+  block.append(heading);
+  return block;
+}
+
+// Adds a list of items to the parent element, with a heading if one is given
+function addList(parent, polishName, englishName, items) {
   if (!items) return;
 
-  const heading = document.createElement("h3");
-  heading.textContent = label;
-  parent.append(heading);
+  if (polishName) {
+    const heading = document.createElement("h3");
+    heading.innerHTML = `<span lang="pl">${polishName}</span> / ${englishName}`;
+    parent.append(heading);
+  }
 
   const ul = document.createElement("ul");
   for (const item of items) {
@@ -538,16 +549,67 @@ const content = document.getElementById("dialog-content");
 function openProject(project, card) {
   content.replaceChildren();
 
+  // Purple header band: "Project scan", the title and the status chip
+  const head = document.createElement("header");
+  head.classList.add("scan-head");
+  const titles = document.createElement("div");
+  const kicker = document.createElement("p");
+  kicker.classList.add("scan-kicker");
+  kicker.innerHTML = '<span lang="pl">Skan projektu</span> / Project scan';
   const title = document.createElement("h2");
   title.textContent = project.title;
-  content.append(title);
+  titles.append(kicker, title);
+  const chip = document.createElement("p");
+  chip.textContent = project.status;
+  chip.classList.add("chip", project.status.replace(" ", "-"));
+  head.append(titles, chip);
+  content.append(head);
 
+  // Three readouts side by side (stacked on phones)
+  const body = document.createElement("div");
+  body.classList.add("scan-body");
+
+  const about = scanBlock("Podsumowanie", "Summary");
   const summary = document.createElement("p");
   summary.textContent = project.summary;
-  content.append(summary);
+  about.append(summary);
+  addList(about, "Części", "Parts", project.parts);
+  body.append(about);
 
-  addList(content, "Parts", project.parts);
-  addList(content, "Goals", project.goals);
+  if (project.stages) {
+    const stages = scanBlock("Etapy", "Stages");
+    const ol = document.createElement("ol");
+    ol.classList.add("stages");
+    for (const stage of project.stages) {
+      const li = document.createElement("li");
+      // A finished stage gets a filled circle, a planned one a dashed circle
+      li.classList.add(stage.done ? "done" : "planned");
+      const name = document.createElement("span");
+      name.textContent = stage.title;
+      const date = document.createElement("span");
+      date.classList.add("date");
+      date.textContent = stage.date;
+      li.append(name, date);
+      ol.append(li);
+    }
+    stages.append(ol);
+    body.append(stages);
+  }
+
+  // Upcoming projects list what I want to learn; the rest what I learned.
+  // "??" means "use the left side unless it's missing", like Python's
+  // project.get("learned") or project.get("goals").
+  const learnings = project.learned ?? project.goals;
+  if (learnings) {
+    const upcoming = project.status === "upcoming";
+    const learned = upcoming
+      ? scanBlock("Czego się nauczę", "What I'll learn")
+      : scanBlock("Czego się nauczyłem", "What I learned");
+    addList(learned, null, null, learnings);
+    body.append(learned);
+  }
+
+  content.append(body);
 
   dialog.showModal();
 
