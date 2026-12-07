@@ -1904,7 +1904,14 @@ body:not([data-lang="pl"]) .lang-en,
 .fetch-colours i:nth-child(8) { background-color: var(--red); }
 
 /* Opening About prints the specs one line at a time, like a terminal.
-   --i (in the HTML) is each line's place in the list. */
+   --i is each line's place in the list. It's set here rather than in
+   style="" attributes, which the Content Security Policy blocks. */
+.fetch-specs div:nth-child(1) { --i: 0; }
+.fetch-specs div:nth-child(2) { --i: 1; }
+.fetch-specs div:nth-child(3) { --i: 2; }
+.fetch-specs div:nth-child(4) { --i: 3; }
+.fetch-specs div:nth-child(5) { --i: 4; }
+
 #about.active .fetch-specs div {
   animation: spec-print 1ms steps(1, end) backwards;
   animation-delay: calc(250ms + var(--i) * 110ms);
