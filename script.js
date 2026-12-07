@@ -37,14 +37,32 @@ catEyes.addEventListener("animationend", () => {
   catEyes.classList.remove("blinking");
 });
 
-// Happy meow: squeezed eyes, open mouth, a little hop and "Miau!"
+// What the cat says. The first meow is always "Miau!"; keep pressing
+// before it finishes and it gets more and more worked up.
+const MEOWS = ["Miau!", "Miau miau!", "Miauuu!", "Mrrrau?", "MIAU!", "Mrrr…"];
+let meowCount = 0; // meows in a row without a pause
+
+// Starts an element's CSS animation again from the beginning.
+// Taking the animation off, then asking for the element's size, makes the
+// browser apply "no animation" right now; putting it back plays it fresh.
+function replayAnimation(el) {
+  el.style.animation = "none";
+  el.getBoundingClientRect();
+  el.style.animation = "";
+}
+
+// Happy meow: squeezed eyes, open mouth, a little hop and a "Miau!"
 function meow() {
   clearTimeout(meowTimer);
   setMood(catSvg, "happy");
-  catBubble.textContent = "Miau!";
+  catBubble.textContent = MEOWS[meowCount % MEOWS.length];
+  meowCount++;
+  replayAnimation(catSvg);    // hop again, even if it's still hopping
+  replayAnimation(catBubble); // and pop the bubble again
   meowTimer = setTimeout(() => {
     setMood(catSvg, "idle");
     catBubble.textContent = "";
+    meowCount = 0; // a pause calms it down: next time starts at "Miau!"
   }, MEOW_LENGTH);
   restartSleepTimer();
 }
@@ -53,6 +71,7 @@ function meow() {
 function fallAsleep() {
   clearTimeout(meowTimer);
   catBubble.textContent = "";
+  meowCount = 0;
   setMood(catSvg, "asleep");
 }
 
