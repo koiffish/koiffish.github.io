@@ -3,6 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Content Security Policy: tells the browser which places this page may
+         load scripts, styles, fonts and images from. Anything else, including
+         scripts slipped into the page itself, is blocked. GitHub Pages can't
+         send this as a header, so it goes in a meta tag near the top. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
     <title>Accessibility statement | Kajetan Janiak</title>
     <meta name="description" content="How accessible Kajetan Janiak's portfolio is, what doesn't work well yet, and how to get in touch about it." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

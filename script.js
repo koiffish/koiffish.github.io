@@ -267,6 +267,18 @@ if (!seenBoot && !reduceMotion) {
 // The footer button replays it on purpose, so it works every time
 document.getElementById("replay-boot").addEventListener("click", playBoot);
 
+// Fills an element with "<Polish> / <English>", the Polish part marked
+// lang="pl" so screen readers pronounce it properly. It builds the pieces
+// with textContent instead of innerHTML, so text is always shown as text
+// and can never be run as code (see the security notes in the README).
+function setBilingual(element, polishText, englishText) {
+  const pl = document.createElement("span");
+  pl.lang = "pl";
+  pl.textContent = polishText;
+  // replaceChildren() swaps out whatever was inside for these pieces
+  element.replaceChildren(pl, ` / ${englishText}`);
+}
+
 // Adds the live clock to the page
 const clock = document.getElementById("clock");
 function updateClock() {
@@ -282,9 +294,9 @@ const net = document.querySelector(".net");
 const netLabel = document.getElementById("net-label");
 function updateNetwork() {
   if (navigator.onLine) {
-    netLabel.innerHTML = '<span lang="pl">Połączono</span> / connected';
+    setBilingual(netLabel, "Połączono", "connected");
   } else {
-    netLabel.innerHTML = '<span lang="pl">Offline</span> / offline';
+    setBilingual(netLabel, "Offline", "offline");
   }
   net.classList.toggle("offline", !navigator.onLine);
 }
@@ -474,7 +486,7 @@ for (const link of document.querySelectorAll(".apps a, .back")) {
 function scanBlock(polishName, englishName) {
   const block = document.createElement("section");
   const heading = document.createElement("h3");
-  heading.innerHTML = `<span lang="pl">${polishName}</span> / ${englishName}`;
+  setBilingual(heading, polishName, englishName);
   block.append(heading);
   return block;
 }
@@ -485,7 +497,7 @@ function addList(parent, polishName, englishName, items) {
 
   if (polishName) {
     const heading = document.createElement("h3");
-    heading.innerHTML = `<span lang="pl">${polishName}</span> / ${englishName}`;
+    setBilingual(heading, polishName, englishName);
     parent.append(heading);
   }
 
@@ -564,7 +576,7 @@ function openProject(project, card) {
   const titles = document.createElement("div");
   const kicker = document.createElement("p");
   kicker.classList.add("scan-kicker");
-  kicker.innerHTML = '<span lang="pl">Skan projektu</span> / Project scan';
+  setBilingual(kicker, "Skan projektu", "Project scan");
   const title = document.createElement("h2");
   title.textContent = project.title;
   titles.append(kicker, title);
@@ -637,9 +649,11 @@ function openProject(project, card) {
   if (project.link) {
     const link = document.createElement("a");
     link.classList.add("scan-link");
-    link.href = project.link.href;
+    // Only allow links to this site or to https:// pages. A typo or a bad
+    // edit in projects.json can't turn the button into a "javascript:" link.
+    link.href = safeHref(project.link.href);
     link.target = "_blank"; // opens in a new tab, so the site stays open
-    link.rel = "noopener";
+    link.rel = "noopener noreferrer";
     link.textContent = `${project.link.label} (${project.link.detail})`;
     content.append(link);
     // An optional short note next to the button, e.g. what's missing
@@ -698,6 +712,21 @@ const groups = [
   { status: "completed", heading: "Completed" },
   { status: "upcoming", heading: "Upcoming" },
 ];
+
+// Returns the address if it's a page on this site or an https:// page,
+// otherwise "#". new URL() works out the full address, like Python's
+// urllib.parse.urljoin(), so relative paths like "papers/x.pdf" pass.
+function safeHref(href) {
+  try {
+    const url = new URL(href, location.href);
+    if (url.origin === location.origin || url.protocol === "https:") {
+      return url.href;
+    }
+  } catch {
+    // new URL() throws an error if the address can't be read at all
+  }
+  return "#";
+}
 
 // Loads the projects from the JSON file and adds them to the page
 let allProjects = []; // kept for the Terminal's "projects" command
