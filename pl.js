@@ -19,6 +19,17 @@ const polish = {
     Poza inżynierią od prawie czterech lat gram w siatkówkę i to moja wielka
     pasja.`,
 
+  specCourse: "Kierunek",
+  specCourseVal: "Elektrotechnika i elektronika, Sheffield, od 2027",
+  specNow: "Teraz",
+  specNowVal: "Rok przygotowawczy, USIC",
+  specLang: "Języki",
+  specLangVal: "Python (3 lata), JavaScript (uczę się)",
+  specNext: "Następny projekt",
+  specNextVal: "Samochód RC na ESP32",
+  specOff: "Po godzinach",
+  specOffVal: "Siatkówka (4 lata), bouldering (pierwsze V5)",
+
   edu1: "Studia licencjackie (Bachelor's), elektrotechnika i elektronika · 2027–2030 (planowo)",
   edu2: "Rok przygotowawczy · 2026–2027",
   edu3: "2015–2026 · Matura międzynarodowa (IB Diploma), 2024–2026",
