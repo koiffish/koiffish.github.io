@@ -87,6 +87,63 @@ if (!reduceMotion) {
 }
 restartSleepTimer();
 
+// Eyes that follow you: the pupils slide a little towards the pointer.
+// Math.atan2(dy, dx) gives the angle to the pointer, the same as Python's
+// math.atan2. The CSS reads --ex and --ey and moves each eye by that much.
+const EYE_REACH = 3.5; // how far the eyes can move, in the SVG's own units
+let lookFrame = null;  // stops us measuring more than once per frame
+let glancing = false;  // true while the cat is looking at an app it opened
+
+function lookAt(x, y) {
+  const box = catSvg.getBoundingClientRect();
+  if (box.width === 0) return; // the cat is hidden (phone app view)
+  const dx = x - (box.left + box.width / 2);
+  const dy = y - (box.top + box.height / 2);
+  const angle = Math.atan2(dy, dx);
+  // Close to the cat the eyes move less, so they don't flick about
+  const reach = Math.min(Math.hypot(dx, dy) / 150, 1) * EYE_REACH;
+  catSvg.style.setProperty("--ex", `${Math.cos(angle) * reach}px`);
+  catSvg.style.setProperty("--ey", `${Math.sin(angle) * reach}px`);
+}
+
+if (!reduceMotion) {
+  window.addEventListener("pointermove", (event) => {
+    if (glancing || lookFrame) return;
+    // requestAnimationFrame waits for the next screen refresh, so a fast
+    // mouse (hundreds of events a second) only moves the eyes 60 times a second
+    lookFrame = requestAnimationFrame(() => {
+      lookAt(event.clientX, event.clientY);
+      lookFrame = null;
+    });
+  }, { passive: true });
+}
+
+// When you open an app, the cat glances at it and says something about it.
+// This bubble is only decoration, so screen readers skip it (aria-hidden).
+const catSay = document.getElementById("cat-say");
+const appLines = {
+  about: "To ja!",    // "That's me!"
+  contact: "Napisz!", // "Write to me!"
+  projects: "Patrz!", // "Look!"
+  hobbies: "Gramy?",  // "Shall we play?"
+};
+let reactTimer;
+
+function reactToApp(id) {
+  restartSleepTimer(); // wakes the cat if it was asleep
+  clearTimeout(reactTimer);
+  catSay.textContent = appLines[id] || "";
+  if (!reduceMotion) {
+    const win = document.getElementById(id).getBoundingClientRect();
+    lookAt(win.left + win.width / 2, win.top + 120);
+    glancing = true;
+  }
+  reactTimer = setTimeout(() => {
+    catSay.textContent = "";
+    glancing = false;
+  }, 1500);
+}
+
 // Start-up screen: plays on the first visit, and again from the replay button.
 // The CSS shows a different frame for each value of data-step.
 const boot = document.getElementById("boot");
@@ -248,6 +305,7 @@ function showSection(hash, moveFocus = false) {
   moveHighlight();
 
   if (moveFocus && !isHome) {
+    reactToApp(target.id);
     target.querySelector(".win-title").focus();
     window.scrollTo(0, 0);
   }

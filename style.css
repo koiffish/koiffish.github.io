@@ -16,6 +16,7 @@
    12. Start-up screen
    13. Cat logo moods
    14. App highlight, project start-up and window animations
+   15. 404 page
    ========================================================================== */
 
 
@@ -1016,6 +1017,14 @@ a:hover {
   animation: blink 180ms ease-in-out;
 }
 
+/* Eyes that follow the pointer. script.js sets --ex and --ey on the SVG;
+   each eye moves by that much. The blink squashes the group around them,
+   so the two never fight over the same transform. */
+.eyes circle {
+  transform: translate(var(--ex, 0), var(--ey, 0));
+  transition: transform 120ms ease-out;
+}
+
 @keyframes blink {
   50% {
     transform: scaleY(0.1);
@@ -1054,6 +1063,11 @@ a:hover {
 }
 
 .cat-bubble:empty {
+  display: none;
+}
+
+/* If the cat is meowing, the app comment waits its turn */
+.cat-bubble:not(:empty) ~ #cat-say {
   display: none;
 }
 
@@ -1111,6 +1125,10 @@ a:hover {
 
 /* Less motion: faces still change, but nothing moves. One still "z" shows */
 @media (prefers-reduced-motion: reduce) {
+  .eyes circle {
+    transition: none;
+  }
+
   .eyes.blinking,
   .cat-svg[data-mood="happy"],
   .cat-bubble {
@@ -1273,4 +1291,44 @@ a:hover {
   #project-list article:active {
     transform: none;
   }
+}
+
+
+/* 15. 404 page ------------------------------------------------------------
+   404.html: the window with nothing open but a sleeping cat. */
+.lost {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.lost .cat-svg {
+  height: clamp(7rem, 20vw, 10rem);
+}
+
+.lost h1 .pl {
+  font-size: clamp(2rem, 6vw, 3.25rem);
+}
+
+.lost h1 .en {
+  font-size: 1rem;
+}
+
+.lost-home {
+  display: inline-block;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background-color: var(--royal);
+  font: 600 1rem var(--ui);
+  text-decoration: none;
+}
+
+.lost-home:hover {
+  background-color: var(--ametyst);
+  color: var(--noc);
 }
