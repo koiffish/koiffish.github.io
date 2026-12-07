@@ -573,7 +573,9 @@ function openProject(project, card) {
   const summary = document.createElement("p");
   summary.textContent = project.summary;
   about.append(summary);
-  addList(about, "Części", "Parts", project.parts);
+  // Software projects call this list "Tools and setup" instead of "Parts"
+  const [partsPl, partsEn] = project.partsHeading ?? ["Części", "Parts"];
+  addList(about, partsPl, partsEn, project.parts);
   body.append(about);
 
   if (project.stages) {

@@ -110,26 +110,30 @@
   {
     "title": "Handwritten Digit Recogniser",
     "status": "completed",
-    "summary": "For my IB Extended Essay, I trained a neural network in PyTorch on the MNIST dataset of hand-drawn digits, and investigated how the dropout rate affects the model's accuracy and loss.",
+    "summary": "For my IB Computer Science Extended Essay, I compared two neural networks trained on the MNIST dataset of hand-drawn digits: one with a dropout layer and one without, each trained for 20 epochs at three learning rates. At a learning rate of 0.001, dropout cut the final test loss by about half (0.161 to 0.079) and raised accuracy from 97.3% to 97.9%. At 0.1, both models failed to learn, which showed that dropout improves a working setup but can't rescue a broken one.",
     "stages": [
       {
         "title": "Research: read up on how AI, neural networks and generative AI work",
         "done": true
       },
       {
-        "title": "Wrote the first part of the essay",
+        "title": "Wrote the background theory: neurons, layers, backpropagation and dropout",
         "done": true
       },
       {
-        "title": "Built the handwritten digit recogniser in PyTorch",
+        "title": "Built two networks in TensorFlow: a control and one with dropout",
         "done": true
       },
       {
-        "title": "Collected the results and graphed them",
+        "title": "Trained both for 20 epochs at learning rates of 0.001, 0.01 and 0.1",
         "done": true
       },
       {
-        "title": "Wrote the rest of the report",
+        "title": "Put the loss and accuracy results into tables and graphs",
+        "done": true
+      },
+      {
+        "title": "Wrote the analysis, evaluation and conclusion",
         "done": true
       },
       {
@@ -147,10 +151,22 @@
     ],
     "learned": [
       "Researching a topic in depth and judging which sources are reliable",
-      "How AI works in general, including neural networks, LLMs and generative AI",
-      "Building and training a neural network in PyTorch",
-      "Running an experiment, collecting the data and presenting it in graphs",
+      "How neural networks learn, from weighted sums to backpropagation",
+      "Building and training neural networks in TensorFlow",
+      "Spotting overfitting by comparing training and validation results",
+      "Running a controlled experiment, then presenting the data in tables and graphs",
+      "Seeing the limits of my own method: one run per setting isn't enough, so next time I'd repeat each one 5 to 10 times",
       "Writing a long academic report and improving it through redrafting"
+    ],
+    "parts": [
+      "TensorFlow (Keras)",
+      "MNIST: 28×28 pixel images of handwritten digits",
+      "784 inputs, two hidden layers of 128 neurons (ReLU) and 10 outputs (softmax)",
+      "A 0.5 dropout layer between the hidden layers in the experimental model"
+    ],
+    "partsHeading": [
+      "Narzędzia",
+      "Tools and setup"
     ]
   }
 ]
