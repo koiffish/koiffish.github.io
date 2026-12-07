@@ -167,6 +167,11 @@
     "partsHeading": [
       "Narzędzia",
       "Tools and setup"
-    ]
+    ],
+    "link": {
+      "href": "papers/extended-essay-dropout.pdf",
+      "label": "Read the essay",
+      "detail": "PDF, 1.3 MB"
+    }
   }
 ]

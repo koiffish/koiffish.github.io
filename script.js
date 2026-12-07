@@ -617,6 +617,17 @@ function openProject(project, card) {
 
   content.append(body);
 
+  // Proof of work: a link to the real thing (the essay PDF), if there is one
+  if (project.link) {
+    const link = document.createElement("a");
+    link.classList.add("scan-link");
+    link.href = project.link.href;
+    link.target = "_blank"; // opens in a new tab, so the site stays open
+    link.rel = "noopener";
+    link.textContent = `${project.link.label} (${project.link.detail})`;
+    content.append(link);
+  }
+
   dialog.showModal();
 
   // Point the grow animation at the card's centre. Both boxes are measured
